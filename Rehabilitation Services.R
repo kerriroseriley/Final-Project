@@ -29,7 +29,7 @@ library(scales) # Needed for squish function if desired
 
 
 
-inpatient <- read_csv("~/Desktop/Current Classes/R/Problem Set 10/Data/Inpatient.csv")
+inpatient <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/Inpatient.csv")
 
 # Map 10: Inpatient Healthcare Facility Distribution by State
 inpatient_summary <- inpatient %>%
