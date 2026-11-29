@@ -93,3 +93,120 @@ map11 <- ggplot(states_map_readm) +
     legend.position = "bottom"
   )
 map11
+
+# Load the CMS Doctors and Clinicians National Downloadable File
+outpatient <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/DAC_NationalDownloadableFile.csv")
+
+# Filter to Physical, Occupational, and Speech-Language Therapists
+outpatient_rehab_summary <- outpatient %>%
+  filter(str_detect(
+    pri_spec,
+    regex("PHYSICAL THERAPIST|OCCUPATIONAL THERAPIST|SPEECH.?LANGUAGE PATHOLOGIST", ignore_case = TRUE)
+  )) %>%
+  group_by(State) %>%
+  summarize(
+    clinic_locations = n_distinct(adrs_id, na.rm = TRUE),
+    total_clinicians = n_distinct(NPI, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Join with state spatial boundaries
+states_map_outpatient <- states_sf %>%
+  left_join(outpatient_rehab_summary, by = c("st" = "State"))
+
+# Map 12: Outpatient Rehabilitation Facility Distribution by State
+map12 <- ggplot(states_map_outpatient) +
+  geom_sf(aes(fill = clinic_locations),
+          color = "white",
+          linewidth = 0.2) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,
+    na.value = "gray90",
+    labels = comma,
+    name = "Unique Clinic Locations"
+  ) +
+  labs(
+    title = "CMS Outpatient Rehabilitation Clinic Locations by State",
+    subtitle = "Geographic distribution of unique practice addresses for Medicare-enrolled PTs, OTs, and SLPs",
+    caption = "Source: CMS Doctors and Clinicians National Downloadable File"
+  ) +
+  theme_void() +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    plot.caption = element_text(size = 8, color = "gray40"),
+    legend.position = "bottom",
+    legend.key.width = unit(1.5, "cm")
+  )
+
+map12
+
+
+# Join inpatient counts and 2025 population to states_sf using `st`
+states_map_inpatient_per_cap <- states_sf %>%
+  left_join(inpatient_summary, by = c("st" = "State")) %>%
+  left_join(pop_2025, by = "st") %>%
+  mutate(facilities_per_100k = (facility_count / pop_2025) * 100000)
+
+# Map 13: Inpatient Healthcare Facilities per 100,000 Residents
+map13 <- ggplot(states_map_inpatient_per_cap) +
+  geom_sf(aes(fill = facilities_per_100k),
+          color = "white",
+          linewidth = 0.2) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,
+    na.value = "gray90",
+    labels = label_number(accuracy = 0.01),
+    name = "Facilities per 100k Residents"
+  ) +
+  labs(
+    title = "CMS Inpatient Rehabilitation Facilities per 100,000 Residents",
+    subtitle = "State-level facility supply adjusted for 2025 Census resident population"
+  ) +
+  theme_void() +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    legend.position = "bottom"
+  )
+
+map13
+
+# Join outpatient clinic counts and 2025 population to states_sf using `st`
+states_map_outpatient_per_cap <- states_sf %>%
+  left_join(outpatient_rehab_summary, by = c("st" = "State")) %>%
+  left_join(pop_2025, by = "st") %>%
+  mutate(clinics_per_100k = (clinic_locations / pop_2025) * 100000)
+
+# Map 14: Outpatient Rehabilitation Clinic Locations per 100,000 Residents
+map14 <- ggplot(states_map_outpatient_per_cap) +
+  geom_sf(aes(fill = clinics_per_100k),
+          color = "white",
+          linewidth = 0.2) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,
+    na.value = "gray90",
+    labels = comma,
+    name = "Clinics per 100k Residents"
+  ) +
+  labs(
+    title = "CMS Outpatient Rehabilitation Clinic Locations per 100,000 Residents",
+    subtitle = "Unique PT, OT, and SLP practice locations adjusted for 2025 Census resident population",
+    caption = "Sources: CMS Doctors and Clinicians National Downloadable File & U.S. Census Bureau (NST-EST2025-POP)"
+  ) +
+  theme_void() +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    plot.caption = element_text(size = 8, color = "gray40"),
+    legend.position = "bottom",
+    legend.key.width = unit(1.5, "cm")
+  )
+
+map14
+
+
+
