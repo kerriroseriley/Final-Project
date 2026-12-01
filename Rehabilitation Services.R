@@ -25,13 +25,10 @@ library(ggrepel)   # geom_label_repel() in the opiates time-series plot
 library(maps) # state outlines
 library(scales) # Needed for squish function if desired
 
-
-
-
-
+# Read in the Inpatient Data
 inpatient <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/Inpatient.csv")
 
-# Map 10: Inpatient Healthcare Facility Distribution by State
+# Map 1: Inpatient Healthcare Facility Distribution by State
 inpatient_summary <- inpatient %>%
   group_by(State) %>%
   summarize(facility_count = n_distinct(`CMS Certification Number (CCN)`))
@@ -39,7 +36,7 @@ inpatient_summary <- inpatient %>%
 states_map_inpatient <- states_sf %>%
   left_join(inpatient_summary, by = c("st" = "State"))
 
-map10 <- ggplot(states_map_inpatient) +
+map1 <- ggplot(states_map_inpatient) +
   geom_sf(aes(fill = facility_count),
           color = "white",
           linewidth = 0.2) +
@@ -59,9 +56,9 @@ map10 <- ggplot(states_map_inpatient) +
     plot.subtitle = element_text(size = 10),
     legend.position = "bottom"
   )
-map10
+map1
 
-# Map 11: Inpatient Quality Measure (Unadjusted Readmission Rate by State)
+# Map 2: Inpatient Quality Measure (Unadjusted Readmission Rate by State)
 readmission_summary <- inpatient %>%
   filter(`Measure Code` == "I_018_01_PPR_WI_OBS_RATE") %>%
   mutate(Score_num = as.numeric(Score)) %>%
@@ -72,7 +69,7 @@ readmission_summary <- inpatient %>%
 states_map_readm <- states_sf %>%
   left_join(readmission_summary, by = c("st" = "State"))
 
-map11 <- ggplot(states_map_readm) +
+map2 <- ggplot(states_map_readm) +
   geom_sf(aes(fill = mean_readm_rate),
           color = "white",
           linewidth = 0.2) +
@@ -92,7 +89,7 @@ map11 <- ggplot(states_map_readm) +
     plot.subtitle = element_text(size = 10),
     legend.position = "bottom"
   )
-map11
+map2
 
 # Load the CMS Doctors and Clinicians National Downloadable File
 outpatient <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/DAC_NationalDownloadableFile.csv")
@@ -115,7 +112,7 @@ states_map_outpatient <- states_sf %>%
   left_join(outpatient_rehab_summary, by = c("st" = "State"))
 
 # Map 12: Outpatient Rehabilitation Facility Distribution by State
-map12 <- ggplot(states_map_outpatient) +
+map3 <- ggplot(states_map_outpatient) +
   geom_sf(aes(fill = clinic_locations),
           color = "white",
           linewidth = 0.2) +
@@ -140,7 +137,7 @@ map12 <- ggplot(states_map_outpatient) +
     legend.key.width = unit(1.5, "cm")
   )
 
-map12
+map3
 
 
 # Join inpatient counts and 2025 population to states_sf using `st`
@@ -149,8 +146,8 @@ states_map_inpatient_per_cap <- states_sf %>%
   left_join(pop_2025, by = "st") %>%
   mutate(facilities_per_100k = (facility_count / pop_2025) * 100000)
 
-# Map 13: Inpatient Healthcare Facilities per 100,000 Residents
-map13 <- ggplot(states_map_inpatient_per_cap) +
+# Map 4: Inpatient Healthcare Facilities per 100,000 Residents
+map4 <- ggplot(states_map_inpatient_per_cap) +
   geom_sf(aes(fill = facilities_per_100k),
           color = "white",
           linewidth = 0.2) +
@@ -172,7 +169,7 @@ map13 <- ggplot(states_map_inpatient_per_cap) +
     legend.position = "bottom"
   )
 
-map13
+map4
 
 # Join outpatient clinic counts and 2025 population to states_sf using `st`
 states_map_outpatient_per_cap <- states_sf %>%
@@ -180,7 +177,7 @@ states_map_outpatient_per_cap <- states_sf %>%
   left_join(pop_2025, by = "st") %>%
   mutate(clinics_per_100k = (clinic_locations / pop_2025) * 100000)
 
-# Map 14: Outpatient Rehabilitation Clinic Locations per 100,000 Residents
+# Map 5: Outpatient Rehabilitation Clinic Locations per 100,000 Residents
 map14 <- ggplot(states_map_outpatient_per_cap) +
   geom_sf(aes(fill = clinics_per_100k),
           color = "white",
@@ -206,7 +203,7 @@ map14 <- ggplot(states_map_outpatient_per_cap) +
     legend.key.width = unit(1.5, "cm")
   )
 
-map14
+map5
 
 
 

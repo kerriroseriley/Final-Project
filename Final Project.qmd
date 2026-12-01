@@ -1,0 +1,7 @@
+---
+title: "Final Project"
+author: "Kerri Rose Riley"
+format:
+  pdf: default
+---
+
