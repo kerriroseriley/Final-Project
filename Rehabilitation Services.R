@@ -25,36 +25,100 @@ ruca       <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/RUCA-code
 
 # Inpatient Rehabilitation Facilities (IRFs) Maps
 
-# Map 1: Inpatient Healthcare Facility Distribution by State
-inpatient_summary <- inpatient %>%
-  group_by(State) %>%
-  summarize(facility_count = n_distinct(`CMS Certification Number (CCN)`), .groups = "drop")
 
-states_map_inpatient <- states_sf %>%
-  left_join(inpatient_summary, by = c("st" = "State"))
 
-map1 <- ggplot(states_map_inpatient) +
-  geom_sf(aes(fill = facility_count),
+# Inpatient Facilities (Color = per 100k residents | Label = Total Count)
+
+states_map_inpatient_per_cap <- states_sf %>%
+  left_join(inpatient_summary, by = c("st" = "State")) %>%
+  left_join(pop_2025, by = "st") %>%
+  mutate(facilities_per_100k = (facility_count / pop_2025) * 100000)
+
+map_inpatient <- ggplot(states_map_inpatient_per_cap) +
+  geom_sf(aes(fill = facilities_per_100k),
           color = "white",
           linewidth = 0.2) +
+  geom_sf_text(
+    aes(
+      label = comma(facility_count),
+      color = facilities_per_100k > (max(facilities_per_100k, na.rm = TRUE) / 2)
+    ),
+    size = 2.4,
+    fontface = "bold",
+    na.rm = TRUE,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(values = c("FALSE" = "black", "TRUE" = "white")) +
   scale_fill_viridis_c(
     option = "mako",
     direction = -1,
     na.value = "gray90",
-    name = "Total Facilities"
+    labels = label_number(accuracy = 0.01),
+    name = "Facilities per 100k Residents"
   ) +
   labs(
-    title = "CMS Inpatient Rehabilitation Facilities by State",
-    subtitle = "Geographic distribution of certified inpatient healthcare providers"
+    title = "CMS Inpatient Rehabilitation Facilities per 100,000 Residents",
+    subtitle = "Shading shows facilities per 100k residents (2025 Census); state labels show total certified facilities",
+    caption = "Sources: CMS Inpatient Rehabilitation Facility (IRF) Provider Data & U.S. Census Bureau (NST-EST2025-POP)"
   ) +
   theme_void() +
   theme(
     plot.title = element_text(size = 15, face = "bold"),
     plot.subtitle = element_text(size = 10),
-    legend.position = "bottom"
+    plot.caption = element_text(size = 8, color = "gray40"),
+    legend.position = "bottom",
+    legend.key.width = unit(1.5, "cm")
   )
 
-map1
+map_inpatient
+
+# Outpatient Clinics (Color = per 100k residents | Label = Total Count)
+
+states_map_outpatient_per_cap <- states_sf %>%
+  left_join(outpatient_rehab_summary, by = c("st" = "State")) %>%
+  left_join(pop_2025, by = "st") %>%
+  mutate(clinics_per_100k = (clinic_locations / pop_2025) * 100000)
+
+map_outpatient <- ggplot(states_map_outpatient_per_cap) +
+  geom_sf(aes(fill = clinics_per_100k),
+          color = "white",
+          linewidth = 0.2) +
+  geom_sf_text(
+    aes(
+      label = comma(clinic_locations),
+      color = clinics_per_100k > (max(clinics_per_100k, na.rm = TRUE) / 2)
+    ),
+    size = 2.2,
+    fontface = "bold",
+    na.rm = TRUE,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(values = c("FALSE" = "black", "TRUE" = "white")) +
+  scale_fill_viridis_c(
+    option = "mako",
+    direction = -1,
+    na.value = "gray90",
+    labels = comma,
+    name = "Clinics per 100k Residents"
+  ) +
+  labs(
+    title = "CMS Outpatient Rehabilitation Clinic Locations per 100,000 Residents",
+    subtitle = "Shading shows clinics per 100k residents (2025 Census); state labels show total unique clinic locations",
+    caption = "Sources: CMS Doctors and Clinicians National Downloadable File & U.S. Census Bureau (NST-EST2025-POP)"
+  ) +
+  theme_void() +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    plot.caption = element_text(size = 8, color = "gray40"),
+    legend.position = "bottom",
+    legend.key.width = unit(1.5, "cm")
+  )
+
+map_outpatient
+
+
+
 
 # Map 2: Inpatient Quality Measure (Unadjusted Readmission Rate by State)
 readmission_summary <- inpatient %>%
@@ -90,50 +154,6 @@ map2 <- ggplot(states_map_readm) +
 
 map2
 
-# Outpatient Rehabilitation Clinics Map
-
-# Map 3: Outpatient Rehabilitation Facility Distribution by State
-outpatient_rehab_summary <- outpatient %>%
-  filter(str_detect(
-    pri_spec,
-    regex("PHYSICAL THERAPIST|OCCUPATIONAL THERAPIST|SPEECH.?LANGUAGE PATHOLOGIST", ignore_case = TRUE)
-  )) %>%
-  group_by(State) %>%
-  summarize(
-    clinic_locations = n_distinct(adrs_id, na.rm = TRUE),
-    total_clinicians = n_distinct(NPI, na.rm = TRUE),
-    .groups = "drop"
-  )
-
-states_map_outpatient <- states_sf %>%
-  left_join(outpatient_rehab_summary, by = c("st" = "State"))
-
-map3 <- ggplot(states_map_outpatient) +
-  geom_sf(aes(fill = clinic_locations),
-          color = "white",
-          linewidth = 0.2) +
-  scale_fill_viridis_c(
-    option = "mako",
-    direction = -1,
-    na.value = "gray90",
-    labels = comma,
-    name = "Unique Clinic Locations"
-  ) +
-  labs(
-    title = "CMS Outpatient Rehabilitation Clinic Locations by State",
-    subtitle = "Geographic distribution of unique practice addresses for Medicare-enrolled PTs, OTs, and SLPs",
-    caption = "Source: CMS Doctors and Clinicians National Downloadable File"
-  ) +
-  theme_void() +
-  theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
-    plot.caption = element_text(size = 8, color = "gray40"),
-    legend.position = "bottom",
-    legend.key.width = unit(1.5, "cm")
-  )
-
-map3
 
 # Urban vs Rural Breakdown (Outpatient & Inpatient) 
 
@@ -237,96 +257,4 @@ bar_irf_ruca <- inpatient_rural_urban %>%
   )
 
 bar_irf_ruca
-
-
-
-# Inpatient Facilities (Color = per 100k residents | Label = Total Count)
-
-states_map_inpatient_per_cap <- states_sf %>%
-  left_join(inpatient_summary, by = c("st" = "State")) %>%
-  left_join(pop_2025, by = "st") %>%
-  mutate(facilities_per_100k = (facility_count / pop_2025) * 100000)
-
-map_inpatient <- ggplot(states_map_inpatient_per_cap) +
-  geom_sf(aes(fill = facilities_per_100k),
-          color = "white",
-          linewidth = 0.2) +
-  geom_sf_text(
-    aes(
-      label = comma(facility_count),
-      color = facilities_per_100k > (max(facilities_per_100k, na.rm = TRUE) / 2)
-    ),
-    size = 2.4,
-    fontface = "bold",
-    na.rm = TRUE,
-    show.legend = FALSE
-  ) +
-  scale_color_manual(values = c("FALSE" = "black", "TRUE" = "white")) +
-  scale_fill_viridis_c(
-    option = "mako",
-    direction = -1,
-    na.value = "gray90",
-    labels = label_number(accuracy = 0.01),
-    name = "Facilities per 100k Residents"
-  ) +
-  labs(
-    title = "CMS Inpatient Rehabilitation Facilities per 100,000 Residents",
-    subtitle = "Shading shows facilities per 100k residents (2025 Census); state labels show total certified facilities",
-    caption = "Sources: CMS Inpatient Rehabilitation Facility (IRF) Provider Data & U.S. Census Bureau (NST-EST2025-POP)"
-  ) +
-  theme_void() +
-  theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
-    plot.caption = element_text(size = 8, color = "gray40"),
-    legend.position = "bottom",
-    legend.key.width = unit(1.5, "cm")
-  )
-
-map_inpatient
-
-# Outpatient Clinics (Color = per 100k residents | Label = Total Count)
-
-states_map_outpatient_per_cap <- states_sf %>%
-  left_join(outpatient_rehab_summary, by = c("st" = "State")) %>%
-  left_join(pop_2025, by = "st") %>%
-  mutate(clinics_per_100k = (clinic_locations / pop_2025) * 100000)
-
-map_outpatient <- ggplot(states_map_outpatient_per_cap) +
-  geom_sf(aes(fill = clinics_per_100k),
-          color = "white",
-          linewidth = 0.2) +
-  geom_sf_text(
-    aes(
-      label = comma(clinic_locations),
-      color = clinics_per_100k > (max(clinics_per_100k, na.rm = TRUE) / 2)
-    ),
-    size = 2.2,
-    fontface = "bold",
-    na.rm = TRUE,
-    show.legend = FALSE
-  ) +
-  scale_color_manual(values = c("FALSE" = "black", "TRUE" = "white")) +
-  scale_fill_viridis_c(
-    option = "mako",
-    direction = -1,
-    na.value = "gray90",
-    labels = comma,
-    name = "Clinics per 100k Residents"
-  ) +
-  labs(
-    title = "CMS Outpatient Rehabilitation Clinic Locations per 100,000 Residents",
-    subtitle = "Shading shows clinics per 100k residents (2025 Census); state labels show total unique clinic locations",
-    caption = "Sources: CMS Doctors and Clinicians National Downloadable File & U.S. Census Bureau (NST-EST2025-POP)"
-  ) +
-  theme_void() +
-  theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
-    plot.caption = element_text(size = 8, color = "gray40"),
-    legend.position = "bottom",
-    legend.key.width = unit(1.5, "cm")
-  )
-
-map_outpatient
 

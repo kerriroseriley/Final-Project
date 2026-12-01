@@ -9,7 +9,7 @@ format:
 
 
 
-## Hypotehsis
+## Hypothesis
 
 
 
@@ -17,3 +17,5 @@ format:
 
 
 ## Analysis and Results 
+
+## Conclusion
