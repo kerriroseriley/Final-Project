@@ -15,20 +15,17 @@ library(ggrepel)    # geom_label_repel()
 library(maps)       # state outlines
 library(scales)     # comma formatting
 
-# ==============================================================================
-# 1. LOAD DATASETS
-# ==============================================================================
+# Load in all my datasets
 inpatient  <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/Inpatient.csv")
 outpatient <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/DAC_NationalDownloadableFile.csv")
 ruca       <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/RUCA-codes-2020-zipcode.csv") %>%
   mutate(zip5 = str_pad(as.character(ZIPCode), width = 5, side = "left", pad = "0")) %>%
   select(zip5, PrimaryRUCA)
 
-# ==============================================================================
-# 2. INPATIENT REHABILITATION FACILITIES (IRFs) MAPS
-# ==============================================================================
 
-# Map 10: Inpatient Healthcare Facility Distribution by State
+# Inpatient Rehabilitation Facilities (IRFs) Maps
+
+# Map 1: Inpatient Healthcare Facility Distribution by State
 inpatient_summary <- inpatient %>%
   group_by(State) %>%
   summarize(facility_count = n_distinct(`CMS Certification Number (CCN)`), .groups = "drop")
@@ -36,7 +33,7 @@ inpatient_summary <- inpatient %>%
 states_map_inpatient <- states_sf %>%
   left_join(inpatient_summary, by = c("st" = "State"))
 
-map10 <- ggplot(states_map_inpatient) +
+map1 <- ggplot(states_map_inpatient) +
   geom_sf(aes(fill = facility_count),
           color = "white",
           linewidth = 0.2) +
@@ -57,9 +54,9 @@ map10 <- ggplot(states_map_inpatient) +
     legend.position = "bottom"
   )
 
-map10
+map1
 
-# Map 11: Inpatient Quality Measure (Unadjusted Readmission Rate by State)
+# Map 2: Inpatient Quality Measure (Unadjusted Readmission Rate by State)
 readmission_summary <- inpatient %>%
   filter(`Measure Code` == "I_018_01_PPR_WI_OBS_RATE") %>%
   mutate(Score_num = as.numeric(Score)) %>%
@@ -70,7 +67,7 @@ readmission_summary <- inpatient %>%
 states_map_readm <- states_sf %>%
   left_join(readmission_summary, by = c("st" = "State"))
 
-map11 <- ggplot(states_map_readm) +
+map2 <- ggplot(states_map_readm) +
   geom_sf(aes(fill = mean_readm_rate),
           color = "white",
           linewidth = 0.2) +
@@ -91,13 +88,11 @@ map11 <- ggplot(states_map_readm) +
     legend.position = "bottom"
   )
 
-map11
+map2
 
-# ==============================================================================
-# 3. OUTPATIENT REHABILITATION CLINICS MAP
-# ==============================================================================
+# Outpatient Rehabilitation Clinics Map
 
-# Map 12: Outpatient Rehabilitation Facility Distribution by State
+# Map 3: Outpatient Rehabilitation Facility Distribution by State
 outpatient_rehab_summary <- outpatient %>%
   filter(str_detect(
     pri_spec,
@@ -113,7 +108,7 @@ outpatient_rehab_summary <- outpatient %>%
 states_map_outpatient <- states_sf %>%
   left_join(outpatient_rehab_summary, by = c("st" = "State"))
 
-map12 <- ggplot(states_map_outpatient) +
+map3 <- ggplot(states_map_outpatient) +
   geom_sf(aes(fill = clinic_locations),
           color = "white",
           linewidth = 0.2) +
@@ -138,11 +133,9 @@ map12 <- ggplot(states_map_outpatient) +
     legend.key.width = unit(1.5, "cm")
   )
 
-map12
+map3
 
-# ==============================================================================
-# 4. URBAN VS. RURAL BREAKDOWN (OUTPATIENT & INPATIENT)
-# ==============================================================================
+# Urban vs Rural Breakdown (Outpatient & Inpatient) 
 
 # Outpatient Urban vs. Rural Summary
 outpatient_ruca <- outpatient %>%
@@ -247,9 +240,7 @@ bar_irf_ruca
 
 
 
-# ==============================================================================
-# MAP 1: INPATIENT FACILITIES (Color = per 100k residents | Label = Total Count)
-# ==============================================================================
+# Inpatient Facilities (Color = per 100k residents | Label = Total Count)
 
 states_map_inpatient_per_cap <- states_sf %>%
   left_join(inpatient_summary, by = c("st" = "State")) %>%
@@ -294,10 +285,7 @@ map_inpatient <- ggplot(states_map_inpatient_per_cap) +
 
 map_inpatient
 
-
-# ==============================================================================
-# MAP 2: OUTPATIENT CLINICS (Color = per 100k residents | Label = Total Count)
-# ==============================================================================
+# Outpatient Clinics (Color = per 100k residents | Label = Total Count)
 
 states_map_outpatient_per_cap <- states_sf %>%
   left_join(outpatient_rehab_summary, by = c("st" = "State")) %>%
