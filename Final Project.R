@@ -351,7 +351,7 @@ ols_ny <- lm(outp_per_100k ~ pct_urban_zctas + I(med_incomeE / 10000) + log(tota
 summary(ols_ny)
 
 # Save the figures
-ggsave("map1.png", plot = map1, width = 8, height = 5, dpi = 300, bg = "white")
-ggsave("map2.png", plot = map2, width = 8, height = 5, dpi = 300, bg = "white")
-ggsave("fig3.png", plot = fig3, width = 8, height = 5, dpi = 300, bg = "white")
-ggsave("fig4.png", plot = fig4, width = 8, height = 5, dpi = 300, bg = "white")
+ggsave("Figures/map1.png", plot = map1, width = 8, height = 5, dpi = 300, bg = "white")
+ggsave("Figures/map2.png", plot = map2, width = 8, height = 5, dpi = 300, bg = "white")
+ggsave("Figures/fig3.png", plot = fig3, width = 8, height = 5, dpi = 300, bg = "white")
+ggsave("Figures/fig4.png", plot = fig4, width = 8, height = 5, dpi = 300, bg = "white")
