@@ -14,8 +14,16 @@ format:
 
 
 ## Research Design 
+Data: 
+
+I used the Inpatient Rehabilitation Facility - Provider Data (CSV) published by the Centers for Medicare and Medicaid Services (CMS). 
+
 
 
 ## Analysis and Results 
+
+Map 1
+![map1](map1.png){fig-align="center" width="70%"}
+
 
 ## Conclusion
