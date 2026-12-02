@@ -22,7 +22,7 @@ ruca       <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/RUCA-code
   mutate(zip5 = str_pad(as.character(ZIPCode), width = 5, side = "left", pad = "0")) %>%
   select(zip5, PrimaryRUCA)
 
-# Inpatient Facilities (Color = per 100k residents | Label = Total Count)
+# Inpatient Facilities
 
 states_map_inpatient_per_cap <- states_sf %>%
   left_join(inpatient_summary, by = c("st" = "State")) %>%
@@ -67,7 +67,7 @@ map_inpatient <- ggplot(states_map_inpatient_per_cap) +
 
 map_inpatient
 
-# Outpatient Clinics (Color = per 100k residents | Label = Total Count)
+# Outpatient Clinics
 states_map_outpatient_per_cap <- states_sf %>%
   left_join(outpatient_rehab_summary, by = c("st" = "State")) %>%
   left_join(pop_2025, by = "st") %>%
