@@ -1,16 +1,15 @@
 # Purpose: Geographic and Urban/Rural Distribution of Inpatient and Outpatient Rehabilitation in NY
-# Output: Figures, Summary Tables, and Statistical Tests for Quarto PDF
+# Output: 3 Figures, Summary Table, and Statistical Tests for Quarto PDF
 
 # Set the working directory
 setwd("~/Desktop/Current Classes/R/Final Project")
 
-# Import Packages
+# 1. Import Packages
 library(tidyverse)    # ggplot2, dplyr, readr, stringr
 library(sf)           # geom_sf()
 library(tigris)       # NY state, county, and ZCTA shapefiles
 library(tidycensus)   # NY county population & median income
 library(tidygeocoder) # Census batch geocoding for exact facility coordinates
-library(cowplot)      # Inset map layout
 library(scales)       # Comma formatting
 library(knitr)        # Clean tables for Quarto
 library(broom)        # Clean regression output
@@ -18,7 +17,7 @@ library(broom)        # Clean regression output
 options(tigris_use_cache = TRUE)
 sf_use_s2(FALSE)      # Prevents geometry edge-case errors during st_intersection()
 
-# 2. Load Datasets (using your exact paths and column names)
+# 2. Load Data sets
 inpatient  <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/Inpatient.csv")
 outpatient <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/DAC_NationalDownloadableFile.csv")
 ruca       <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/RUCA-codes-2020-zipcode.csv") %>%
@@ -62,17 +61,14 @@ ny_outpatient <- outpatient %>%
 ny_state    <- states(cb = TRUE, year = 2023) %>% filter(STUSPS == "NY") %>% st_transform(4326)
 ny_counties <- counties(state = "NY", cb = TRUE, year = 2023) %>% st_transform(4326)
 
-# Fetch 2020 ZCTAs using NY ZIP prefixes and clip cleanly to NY State boundary
 ny_zctas <- zctas(cb = TRUE, year = 2020, starts_with = c("005", "063", "10", "11", "12", "13", "14")) %>%
   st_transform(4326) %>%
   st_intersection(st_geometry(ny_state))
 
-# Shade NY ZCTAs by Urban vs. Rural RUCA status
 ny_zctas_ruca <- ny_zctas %>%
   left_join(ruca, by = c("ZCTA5CE20" = "zip5")) %>%
   mutate(area_type = replace_na(area_type, "Rural (Non-Metro)"))
 
-# Fetch 2023 5-Year ACS County Population & Median Income for per-capita rates
 ny_acs <- get_acs(
   geography = "county",
   state = "NY",
@@ -119,93 +115,7 @@ geocode_ny_facilities <- function(df, jitter_deg = 0.005) {
 ny_inpatient_sf  <- geocode_ny_facilities(ny_inpatient, jitter_deg = 0.002)
 ny_outpatient_sf <- geocode_ny_facilities(ny_outpatient, jitter_deg = 0.008)
 
-# ==============================================================================
-# FIGURE 1: NY INPATIENT REHABILITATION FACILITIES (DOT MAP OVER URBAN/RURAL)
-# ==============================================================================
-
-map_ny_inpatient <- ggplot() +
-  geom_sf(data = ny_zctas_ruca, aes(fill = area_type), color = NA, alpha = 0.55) +
-  geom_sf(data = ny_counties, fill = NA, color = "white", linewidth = 0.25) +
-  geom_sf(data = ny_state, fill = NA, color = "gray30", linewidth = 0.5) +
-  geom_sf(
-    data = ny_inpatient_sf,
-    color = "#d95f02", fill = "#fff5eb",
-    shape = 21, size = 2.8, stroke = 1.0
-  ) +
-  scale_fill_manual(
-    values = c("Urban (Metro)" = "#2b5c8f", "Rural (Non-Metro)" = "#68c3a3"),
-    name = "Area Classification (USDA RUCA)"
-  ) +
-  labs(
-    title = "New York Inpatient Rehabilitation Facilities (IRFs) by Urban/Rural Area",
-    subtitle = paste0("Each point represents 1 Medicare-certified IRF (N = ", nrow(ny_inpatient_sf), ")"),
-    caption = "Sources: CMS Inpatient Rehabilitation Facility (IRF) Provider Data & USDA ERS 2020 RUCA Codes"
-  ) +
-  theme_void() +
-  theme(
-    plot.title = element_text(size = 14, face = "bold", margin = margin(b = 4)),
-    plot.subtitle = element_text(size = 10, color = "gray30", margin = margin(b = 8)),
-    plot.caption = element_text(size = 8, color = "gray40", margin = margin(t = 8)),
-    legend.position = "bottom",
-    legend.title = element_text(size = 9.5, face = "bold")
-  )
-
-map_ny_inpatient
-
-# ==============================================================================
-# FIGURE 2: NY OUTPATIENT CLINICS (DOT MAP WITH NYC & LONG ISLAND INSET)
-# ==============================================================================
-
-base_ny_outpatient <- ggplot() +
-  geom_sf(data = ny_zctas_ruca, aes(fill = area_type), color = NA, alpha = 0.50) +
-  geom_sf(data = ny_counties, fill = NA, color = "white", linewidth = 0.2) +
-  geom_sf(data = ny_state, fill = NA, color = "gray30", linewidth = 0.5) +
-  geom_sf(data = ny_outpatient_sf, color = "#1a1a1a", size = 0.55, alpha = 0.35) +
-  annotate(
-    "rect", xmin = -74.3, xmax = -71.8, ymin = 40.48, ymax = 41.2,
-    color = "#d95f02", fill = NA, linewidth = 0.7, linetype = "dashed"
-  ) +
-  scale_fill_manual(
-    values = c("Urban (Metro)" = "#2b5c8f", "Rural (Non-Metro)" = "#68c3a3"),
-    name = "Area Classification (USDA RUCA)"
-  ) +
-  labs(
-    title = "New York Outpatient Rehabilitation Clinics by Urban/Rural Area",
-    subtitle = paste0("Medicare-enrolled PT, OT, and SLP locations (N = ", comma(nrow(ny_outpatient_sf)), ") with NYC/Long Island inset"),
-    caption = "Sources: CMS Doctors and Clinicians File & USDA ERS 2020 RUCA Codes"
-  ) +
-  theme_void() +
-  theme(
-    plot.title = element_text(size = 14, face = "bold", margin = margin(b = 4)),
-    plot.subtitle = element_text(size = 10, color = "gray30", margin = margin(b = 8)),
-    plot.caption = element_text(size = 8, color = "gray40", margin = margin(t = 8)),
-    legend.position = "bottom",
-    legend.title = element_text(size = 9.5, face = "bold")
-  )
-
-nyc_li_inset <- ggplot() +
-  geom_sf(data = ny_zctas_ruca, aes(fill = area_type), color = NA, alpha = 0.50) +
-  geom_sf(data = ny_counties, fill = NA, color = "white", linewidth = 0.3) +
-  geom_sf(data = ny_outpatient_sf, color = "#1a1a1a", size = 0.45, alpha = 0.30) +
-  coord_sf(xlim = c(-74.3, -71.8), ylim = c(40.48, 41.2), expand = FALSE) +
-  scale_fill_manual(values = c("Urban (Metro)" = "#2b5c8f", "Rural (Non-Metro)" = "#68c3a3")) +
-  labs(title = "NYC & Long Island Detail") +
-  theme_void() +
-  theme(
-    legend.position = "none",
-    plot.title = element_text(size = 8.5, face = "bold", hjust = 0.5, margin = margin(b = 2)),
-    panel.background = element_rect(fill = "white", color = "#d95f02", linewidth = 0.8)
-  )
-
-map_ny_outpatient <- ggdraw(base_ny_outpatient) +
-  draw_plot(nyc_li_inset, x = 0.04, y = 0.53, width = 0.36, height = 0.28)
-
-map_ny_outpatient
-
-# ==============================================================================
-# FIGURE 3: COUNTY-LEVEL PER-CAPITA ACCESS (62 NY COUNTIES)
-# ==============================================================================
-
+# 6. Build County-Level Analytical Dataset (62 NY Counties)
 irf_by_county <- ny_counties %>%
   st_join(ny_inpatient_sf) %>%
   st_drop_geometry() %>%
@@ -240,29 +150,106 @@ ny_county_df <- ny_acs %>%
     has_irf       = ifelse(irf_count > 0, "Has >=1 IRF", "Zero IRFs (Inpatient Desert)")
   )
 
-fig3_ny_counties <- ggplot(ny_county_df, aes(x = county_type, y = outp_per_100k, fill = county_type)) +
-  geom_boxplot(width = 0.45, alpha = 0.8, outlier.shape = NA) +
-  geom_jitter(width = 0.12, size = 2.2, alpha = 0.75, color = "gray15") +
-  scale_fill_manual(values = c("Urban (Metro) County" = "#2b5c8f", "Rural (Non-Metro) County" = "#68c3a3")) +
+# ==============================================================================
+# 7. BUILD THE 3 FIGURES (VIRIDIS "MAKO" PALETTE)
+# ==============================================================================
+
+theme_ny_clean <- function() {
+  theme_void() +
+    theme(
+      plot.title      = element_text(size = 15, face = "bold", margin = margin(b = 4)),
+      plot.subtitle   = element_text(size = 10, color = "gray20", margin = margin(b = 10)),
+      plot.caption    = element_text(size = 8, color = "gray40", margin = margin(t = 10)),
+      legend.position = "bottom",
+      legend.title    = element_text(size = 10, face = "bold"),
+      legend.text     = element_text(size = 9.5)
+    )
+}
+
+# --- GRAPH 1: NY Inpatient Rehabilitation Facilities (Dot Map) ---
+map_ny_inpatient <- ggplot() +
+  geom_sf(data = ny_zctas_ruca, aes(fill = area_type), color = NA, alpha = 0.85) +
+  geom_sf(data = ny_counties, fill = NA, color = "white", linewidth = 0.25) +
+  geom_sf(
+    data = ny_inpatient_sf,
+    fill = "white", color = "#0b0405",
+    shape = 21, size = 2.6, stroke = 0.85
+  ) +
+  scale_fill_viridis_d(
+    option = "mako",
+    direction = -1,
+    begin = 0.25,
+    end = 0.75,
+    name = "Area Classification (USDA RUCA)"
+  ) +
   labs(
-    title = "Outpatient Rehabilitation Access Across New York's 62 Counties",
-    subtitle = "Clinics per 100,000 residents by county urban/rural classification",
+    title = "CMS Inpatient Rehabilitation Facilities in New York State",
+    subtitle = paste0("Shading shows Urban vs. Rural ZIP areas; points show certified facilities (N = ", nrow(ny_inpatient_sf), ")"),
+    caption = "Sources: CMS Inpatient Rehabilitation Facility (IRF) Provider Data & USDA ERS 2020 RUCA Codes"
+  ) +
+  theme_ny_clean()
+
+# --- GRAPH 2: NY Outpatient Clinic Density (Single Label Color, No Dots) ---
+ny_counties_labeled <- ny_counties %>%
+  left_join(ny_county_df %>% select(GEOID, outp_per_100k), by = "GEOID") %>%
+  filter(!NAME %in% c("New York", "Kings", "Queens", "Bronx", "Richmond"))
+
+map_ny_outpatient <- ggplot() +
+  geom_sf(data = ny_zctas_ruca, aes(fill = area_type), color = NA, alpha = 0.85) +
+  geom_sf(data = ny_counties, fill = NA, color = "white", linewidth = 0.3) +
+  geom_sf_text(
+    data = ny_counties_labeled,
+    aes(label = round(outp_per_100k)),
+    color = "#0b0405",
+    size = 2.5,
+    fontface = "bold"
+  ) +
+  scale_fill_viridis_d(
+    option = "mako",
+    direction = -1,
+    begin = 0.25,
+    end = 0.75,
+    name = "Area Classification (USDA RUCA)"
+  ) +
+  labs(
+    title = "CMS Outpatient Rehabilitation Clinic Density in New York State",
+    subtitle = paste0(
+      "Shading shows Urban vs. Rural ZIPs; county labels show unique clinics per 100k residents (Total N = ",
+      comma(nrow(ny_outpatient_sf)), ")"
+    ),
+    caption = "Sources: CMS Doctors & Clinicians File, U.S. Census ACS (2023), & USDA ERS 2020 RUCA Codes (NYC boroughs unlabeled for clarity)"
+  ) +
+  theme_ny_clean()
+
+# --- GRAPH 3: County-Level Per-Capita Comparison (62 NY Counties) ---
+set.seed(42)
+fig3_ny_counties <- ggplot(ny_county_df, aes(x = county_type, y = outp_per_100k, fill = county_type)) +
+  geom_boxplot(width = 0.42, alpha = 0.85, outlier.shape = NA, color = "#0b0405", linewidth = 0.4) +
+  geom_jitter(width = 0.12, size = 2.1, alpha = 0.75, color = "#0b0405") +
+  scale_fill_viridis_d(
+    option = "mako",
+    direction = -1,
+    begin = 0.25,
+    end = 0.75
+  ) +
+  labs(
+    title = "Outpatient Rehabilitation Clinics per 100,000 Residents (NY Counties)",
+    subtitle = "Distribution across New York's 62 counties classified by majority USDA RUCA status",
     x = NULL,
-    y = "Outpatient Clinics per 100,000 Residents",
-    caption = "Sources: CMS Doctors & Clinicians File, U.S. Census ACS (2023), & USDA RUCA Codes"
+    y = "Clinics per 100k Residents",
+    caption = "Sources: CMS Doctors & Clinicians File, U.S. Census ACS (2023), & USDA ERS 2020 RUCA Codes"
   ) +
   theme_minimal() +
   theme(
-    legend.position = "none",
-    plot.title = element_text(size = 13, face = "bold"),
-    plot.subtitle = element_text(size = 10, color = "gray30"),
+    legend.position    = "none",
+    plot.title         = element_text(size = 14, face = "bold"),
+    plot.subtitle      = element_text(size = 10, color = "gray20"),
+    plot.caption       = element_text(size = 8, color = "gray40"),
     panel.grid.major.x = element_blank()
   )
 
-fig3_ny_counties
-
 # ==============================================================================
-# TABLE 1 & STATISTICAL ANALYSES (FOR QUARTO RESULTS SECTION)
+# 8. TABLE 1 & STATISTICAL ANALYSES
 # ==============================================================================
 
 summary_table <- ny_county_df %>%
@@ -294,111 +281,13 @@ fisher.test(irf_desert_tab)
 ols_ny <- lm(outp_per_100k ~ pct_urban_zctas + I(med_incomeE / 10000) + log(total_popE), data = ny_county_df)
 summary(ols_ny)
 
-
-
 # ==============================================================================
-# NY MAPS & COUNTY CHART USING NATIVE VIRIDIS ("MAKO") DISCRETE SCALE
+# 9. DISPLAY & EXPORT STANDALONE FIGURES
 # ==============================================================================
-
-# Shared clean theme matching your original map
-theme_ny_clean <- function() {
-  theme_void() +
-    theme(
-      plot.title      = element_text(size = 15, face = "bold", margin = margin(b = 4)),
-      plot.subtitle   = element_text(size = 10, color = "gray20", margin = margin(b = 10)),
-      plot.caption    = element_text(size = 8, color = "gray40", margin = margin(t = 10)),
-      legend.position = "bottom",
-      legend.title    = element_text(size = 10, face = "bold"),
-      legend.text     = element_text(size = 9.5)
-    )
-}
-
-# ==============================================================================
-# FIGURE 1: NY INPATIENT REHABILITATION FACILITIES (DOT MAP)
-# ==============================================================================
-
-map_ny_inpatient <- ggplot() +
-  geom_sf(data = ny_zctas_ruca, aes(fill = area_type), color = NA, alpha = 0.85) +
-  geom_sf(data = ny_counties, fill = NA, color = "white", linewidth = 0.25) +
-  geom_sf(
-    data = ny_inpatient_sf,
-    fill = "white", color = "#0b0405",
-    shape = 21, size = 2.6, stroke = 0.85
-  ) +
-  scale_fill_viridis_d(
-    option = "mako",
-    direction = -1,
-    begin = 0.25,
-    end = 0.75,
-    name = "Area Classification (USDA RUCA)"
-  ) +
-  labs(
-    title = "CMS Inpatient Rehabilitation Facilities in New York State",
-    subtitle = paste0("Shading shows Urban vs. Rural ZIP areas; points show certified facilities (N = ", nrow(ny_inpatient_sf), ")"),
-    caption = "Sources: CMS Inpatient Rehabilitation Facility (IRF) Provider Data & USDA ERS 2020 RUCA Codes"
-  ) +
-  theme_ny_clean()
 
 map_ny_inpatient
-
-# ==============================================================================
-# FIGURE 2: NY OUTPATIENT CLINICS (DOT MAP)
-# ==============================================================================
-
-map_ny_outpatient <- ggplot() +
-  geom_sf(data = ny_zctas_ruca, aes(fill = area_type), color = NA, alpha = 0.85) +
-  geom_sf(data = ny_counties, fill = NA, color = "white", linewidth = 0.25) +
-  geom_sf(
-    data = ny_outpatient_sf,
-    color = "#0b0405", size = 0.5, alpha = 0.35
-  ) +
-  scale_fill_viridis_d(
-    option = "mako",
-    direction = -1,
-    begin = 0.25,
-    end = 0.75,
-    name = "Area Classification (USDA RUCA)"
-  ) +
-  labs(
-    title = "CMS Outpatient Rehabilitation Clinic Locations in New York State",
-    subtitle = paste0("Shading shows Urban vs. Rural ZIP areas; points show unique PT, OT, and SLP locations (N = ", comma(nrow(ny_outpatient_sf)), ")"),
-    caption = "Sources: CMS Doctors and Clinicians National Downloadable File & USDA ERS 2020 RUCA Codes"
-  ) +
-  theme_ny_clean()
-
 map_ny_outpatient
-
-# ==============================================================================
-# FIGURE 3: COUNTY-LEVEL PER-CAPITA COMPARISON (MATCHING VIRIDIS SCALE)
-# ==============================================================================
-
-fig3_ny_counties <- ggplot(ny_county_df, aes(x = county_type, y = outp_per_100k, fill = county_type)) +
-  geom_boxplot(width = 0.42, alpha = 0.85, outlier.shape = NA, color = "#0b0405", linewidth = 0.4) +
-  geom_jitter(width = 0.12, size = 2.1, alpha = 0.75, color = "#0b0405") +
-  scale_fill_viridis_d(
-    option = "mako",
-    direction = -1,
-    begin = 0.25,
-    end = 0.75
-  ) +
-  labs(
-    title = "Outpatient Rehabilitation Clinics per 100,000 Residents (NY Counties)",
-    subtitle = "Distribution across New York's 62 counties classified by majority USDA RUCA status",
-    x = NULL,
-    y = "Clinics per 100k Residents",
-    caption = "Sources: CMS Doctors and Clinicians File, U.S. Census ACS (2023), & USDA ERS 2020 RUCA Codes"
-  ) +
-  theme_minimal() +
-  theme(
-    legend.position    = "none",
-    plot.title         = element_text(size = 14, face = "bold"),
-    plot.subtitle      = element_text(size = 10, color = "gray20"),
-    plot.caption       = element_text(size = 8, color = "gray40"),
-    panel.grid.major.x = element_blank()
-  )
-
 fig3_ny_counties
-
 
 # Save each plot to its own standalone file
 ggsave("fig1_ny_inpatient.png", plot = map_ny_inpatient, width = 9, height = 7, dpi = 300, bg = "white")
