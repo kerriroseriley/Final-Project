@@ -22,11 +22,6 @@ ruca       <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/RUCA-code
   mutate(zip5 = str_pad(as.character(ZIPCode), width = 5, side = "left", pad = "0")) %>%
   select(zip5, PrimaryRUCA)
 
-
-# Inpatient Rehabilitation Facilities (IRFs) Maps
-
-
-
 # Inpatient Facilities (Color = per 100k residents | Label = Total Count)
 
 states_map_inpatient_per_cap <- states_sf %>%
@@ -73,7 +68,6 @@ map_inpatient <- ggplot(states_map_inpatient_per_cap) +
 map_inpatient
 
 # Outpatient Clinics (Color = per 100k residents | Label = Total Count)
-
 states_map_outpatient_per_cap <- states_sf %>%
   left_join(outpatient_rehab_summary, by = c("st" = "State")) %>%
   left_join(pop_2025, by = "st") %>%
@@ -118,46 +112,8 @@ map_outpatient <- ggplot(states_map_outpatient_per_cap) +
 map_outpatient
 
 
-
-
-# Map 2: Inpatient Quality Measure (Unadjusted Readmission Rate by State)
-readmission_summary <- inpatient %>%
-  filter(`Measure Code` == "I_018_01_PPR_WI_OBS_RATE") %>%
-  mutate(Score_num = as.numeric(Score)) %>%
-  filter(!is.na(Score_num)) %>%
-  group_by(State) %>%
-  summarize(mean_readm_rate = mean(Score_num, na.rm = TRUE), .groups = "drop")
-
-states_map_readm <- states_sf %>%
-  left_join(readmission_summary, by = c("st" = "State"))
-
-map2 <- ggplot(states_map_readm) +
-  geom_sf(aes(fill = mean_readm_rate),
-          color = "white",
-          linewidth = 0.2) +
-  scale_fill_viridis_c(
-    option = "mako",
-    direction = -1,
-    na.value = "gray90",
-    name = "Avg Readmission Rate (%)"
-  ) +
-  labs(
-    title = "Average Inpatient Potentially Preventable Readmission Rate by State",
-    subtitle = "Lower rates indicate higher quality post-acute care transitions"
-  ) +
-  theme_void() +
-  theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
-    legend.position = "bottom"
-  )
-
-map2
-
-
 # Urban vs Rural Breakdown (Outpatient & Inpatient) 
 
-# Outpatient Urban vs. Rural Summary
 outpatient_ruca <- outpatient %>%
   filter(str_detect(
     pri_spec,
