@@ -348,7 +348,7 @@ fig4 <- ny_county_df %>%
   # Draw 100% stacked bars comparing Urban and Rural inpatient access
   geom_col(
     width = 0.45,
-    alpha = 0.9,
+    alpha = 0.92,
     color = "#0b0405",
     linewidth = 0.35
   ) +
@@ -368,11 +368,11 @@ fig4 <- ny_county_df %>%
   scale_color_identity() +
   # Format y-axis ticks as percentages
   scale_y_continuous(labels = percent) +
-  # Apply custom Muted Steel Blue (#4A607A) for >=1 IRF and Soft Sage Green (#A7C4A0) for Zero IRFs
+  # Distinct palette (Deep Muted Teal & Warm Terracotta) so access status isn't confused with Urban/Rural colors
   scale_fill_manual(
     values = c(
-      "Has >=1 IRF"                  = "#4A607A",
-      "Zero IRFs (Inpatient Desert)" = "#A7C4A0"
+      "Has >=1 IRF"                  = "#3B7A8C",
+      "Zero IRFs (Inpatient Desert)" = "#D97757"
     ),
     name = "Inpatient Access Status"
   ) +
@@ -414,19 +414,11 @@ summary_table <- ny_county_df %>%
 # Format Table 1 cleanly for Quarto PDF rendering
 kable(summary_table, caption = "Table 1: Inpatient and Outpatient Rehabilitation Supply Across NY Counties")
 
-# Statistical Test 1: Difference in Means & Medians (Outpatient Clinics per 100k)
-# Run Welch's two-sample t-test comparing mean outpatient density between Urban and Rural counties
+# Statistical Test 1: Two-Sample t-test for Mean Outpatient Clinics per 100k
 t.test(outp_per_100k ~ county_type, data = ny_county_df)
-# Run non-parametric Wilcoxon rank-sum test comparing median outpatient density
-wilcox.test(outp_per_100k ~ county_type, data = ny_county_df)
 
-# Statistical Test 2: Difference in Proportions (Inpatient Rehab Deserts)
-# Build 2x2 contingency table of Urban/Rural counties vs. Inpatient Desert status
-irf_desert_tab <- table(ny_county_df$county_type, ny_county_df$has_irf)
-# Print the 2x2 contingency table
-irf_desert_tab
-# Run Fisher's exact test to evaluate significance of the inpatient desert disparity
-fisher.test(irf_desert_tab)
+# Statistical Test 2: Two-Sample t-test for Inpatient Rehabilitation Deserts (Zero IRFs)
+t.test(I(irf_count == 0) ~ county_type, data = ny_county_df)
 
 # Statistical Test 3: OLS Regression controlling for Income & Population Size
 # Estimate linear regression predicting outpatient clinic density from urban share, income, and log population
