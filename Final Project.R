@@ -15,6 +15,7 @@ library(tidygeocoder) # Batch geocode street addresses into latitude/longitude c
 library(scales)       # Format numbers with commas and percentages
 library(knitr)        # Render clean summary tables in Quarto
 library(broom)        # Tidy statistical and regression outputs
+library(modelsummary)
 
 # Cache downloaded Census shapefiles locally so they don't re-download every run
 options(tigris_use_cache = TRUE)
@@ -23,11 +24,11 @@ sf_use_s2(FALSE)
 
 # Load Data sets
 # Read CMS Inpatient Rehabilitation Facility (IRF) provider dataset
-inpatient  <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/Inpatient.csv")
+inpatient  <- read_csv("Data/Inpatient.csv")
 # Read CMS Doctors and Clinicians (DAC) national dataset for outpatient providers
-outpatient <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/DAC_NationalDownloadableFile.csv")
+outpatient <- read_csv("Data/DAC_NationalDownloadableFile.csv")
 # Read USDA 2020 RUCA ZIP code classifications and clean into Urban vs. Rural categories
-ruca       <- read_csv("~/Desktop/Current Classes/R/Final Project/Data/RUCA-codes-2020-zipcode.csv") %>%
+ruca       <- read_csv("Data/RUCA-codes-2020-zipcode.csv") %>%
   mutate(
     # Pad ZIP codes with leading zeros to ensure 5-character strings
     zip5 = str_pad(as.character(ZIPCode), width = 5, side = "left", pad = "0"),
@@ -414,21 +415,78 @@ summary_table <- ny_county_df %>%
 # Format Table 1 cleanly for Quarto PDF rendering
 kable(summary_table, caption = "Table 1: Inpatient and Outpatient Rehabilitation Supply Across NY Counties")
 
-# Statistical Test 1: Two-Sample t-test for Mean Outpatient Clinics per 100k
-t.test(outp_per_100k ~ county_type, data = ny_county_df)
+# Combine both t-tests into Table 2 for Quarto PDF
+t_tests_table <- bind_rows(
+  tidy(t.test(outp_per_100k ~ county_type, data = ny_county_df)) %>%
+    mutate(Outcome = "Outpatient Clinics per 100k"),
+  tidy(t.test(I(irf_count == 0) ~ county_type, data = ny_county_df)) %>%
+    mutate(Outcome = "Share of Counties w/ Zero IRFs")
+) %>%
+  transmute(
+    Outcome,
+    `Rural Mean`  = round(estimate1, 2),
+    `Urban Mean`  = round(estimate2, 2),
+    `Difference`  = round(estimate, 2),
+    `t-statistic` = round(statistic, 2),
+    `p-value`     = ifelse(p.value < 0.001, "< 0.001", sprintf("%.3f", p.value))
+  )
 
-# Statistical Test 2: Two-Sample t-test for Inpatient Rehabilitation Deserts (Zero IRFs)
-t.test(I(irf_count == 0) ~ county_type, data = ny_county_df)
+kable(t_tests_table, caption = "Table 2: Two-Sample Welch t-Tests Comparing Rural and Urban NY Counties")
 
 # Statistical Test 3: OLS Regression controlling for Income & Population Size
-# Estimate linear regression predicting outpatient clinic density from urban share, income, and log population
 ols_ny <- lm(outp_per_100k ~ pct_urban_zctas + I(med_incomeE / 10000) + log(total_popE), data = ny_county_df)
-# Display regression coefficients, standard errors, p-values, and R-squared
-summary(ols_ny)
+
+
+modelsummary(
+  list("Outpatient Clinics / 100k" = ols_ny),
+  coef_rename = c(
+    "(Intercept)"          = "Intercept",
+    "pct_urban_zctas"      = "Urban ZCTA Share (0 to 1)",
+    "I(med_incomeE/10000)" = "Median Household Income ($10k)",
+    "log(total_popE)"      = "Log Total Population"
+  ),
+  stars = TRUE,
+  gof_omit = "IC|Log|RMSE",
+  title = "Table 2: OLS Regression Predicting Outpatient Rehabilitation Clinic Density"
+)
+
+# Graph OLS Regression Line
+# Extract tidy coefficients and 95% confidence intervals (excluding intercept)
+ols_coefs <- tidy(ols_ny, conf.int = TRUE) %>%
+  filter(term != "(Intercept)") %>%
+  mutate(
+    term_clean = case_when(
+      term == "pct_urban_zctas"       ~ "Urban ZCTA Share (0 to 1)",
+      term == "I(med_incomeE/10000)"  ~ "Median Income ($10k)",
+      term == "log(total_popE)"       ~ "Log Total Population",
+      TRUE ~ term
+    )
+  )
+
+fig5 <- ggplot(ols_coefs, aes(x = estimate, y = reorder(term_clean, estimate))) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#D97757", linewidth = 0.7) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "#4A607A", linewidth = 0.8) +
+  geom_point(size = 3, color = "#0b0405") +
+  labs(
+    title = "OLS Regression Predictors of Outpatient Clinic Density",
+    subtitle = "Point estimates and 95% confidence intervals across New York counties (N = 62)",
+    x = "Estimated Change in Clinics per 100k Residents",
+    y = NULL,
+    caption = "Sources: CMS Doctors & Clinicians File, U.S. Census ACS (2023), & USDA ERS 2020 RUCA Codes"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    panel.grid.major.y = element_blank()
+  )
+
+fig5
+
 
 # Save the figures
-# Export all four high-resolution (300 DPI) PNG plots into the Figures/ subfolder
 ggsave("Figures/map1.png", plot = map1, width = 8, height = 5, dpi = 300, bg = "white")
 ggsave("Figures/map2.png", plot = map2, width = 8, height = 5, dpi = 300, bg = "white")
 ggsave("Figures/fig3.png", plot = fig3, width = 8, height = 5, dpi = 300, bg = "white")
 ggsave("Figures/fig4.png", plot = fig4, width = 8, height = 5, dpi = 300, bg = "white")
+ggsave("Figures/fig5.png", plot = fig5, width = 8, height = 5, dpi =300, bg ="white")
