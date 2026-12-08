@@ -22,24 +22,24 @@ I used the Inpatient Rehabilitation Facility - Provider Data (CSV) published by 
 
 ## Analysis and Results 
 
-# Map 1
-![Figure 1](Figures/map1.png){fig-align="center" width="70%"}
+# Figure 1
+![Figure 1](Figures/fig1.png){fig-align="center" width="70%"}
 
 
-# Map 2
-![Figure 2](Figures/map2.png){fig-align="center" width="70%"}
+# Figure 2
+![Figure 2](Figures/fig2.png){fig-align="center" width="70%"}
 
-# Map 3
+# Figure 3
 ![Figure 3](Figures/fig3.png){fig-align="center" width="70%"}
 
-# Map 4
+# Figure 4
 ![Figure 4](Figures/fig4.png){fig-align="center" width="70%"}
 # Table 1
-![Table 1](Figures/fig5.png){fig-align="center" width="70%"}
+![Table 1](Figures/table1.png){fig-align="center" width="70%"}
 
 
 
-# Table
+# Figure 5
 ![Figure 5](Figures/fig5.png){fig-align="center" width="70%"}
 
 

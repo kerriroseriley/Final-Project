@@ -188,8 +188,8 @@ ny_county_df <- ny_acs %>%
     has_irf       = ifelse(irf_count > 0, "Has >=1 IRF", "Zero IRFs (Inpatient Desert)")
   )
 
-# Map 1: NY Inpatient Rehabilitation Facilities
-map1 <- ggplot() +
+# Figure 1: NY Inpatient Rehabilitation Facilities
+fig1 <- ggplot() +
   # Shade ZCTA polygons by Urban vs. Rural classification
   geom_sf(
     data = ny_zctas_ruca,
@@ -235,108 +235,12 @@ map1 <- ggplot() +
     legend.position = "bottom"
   )
 # Render Map 1 in the output
-map1
+fig1
 
-# Map 2: NY Outpatient Clinic Density
-# Join per-capita outpatient rates to county shapes and exclude NYC boroughs to prevent label overlap
-ny_counties_labeled <- ny_counties %>%
-  left_join(ny_county_df %>% select(GEOID, outp_per_100k), by = "GEOID") %>%
-  filter(!NAME %in% c("New York", "Kings", "Queens", "Bronx", "Richmond"))
 
-map2 <- ggplot() +
-  # Shade ZCTA polygons by Urban vs. Rural classification
-  geom_sf(
-    data = ny_zctas_ruca,
-    aes(fill = area_type),
-    color = NA,
-    alpha = 0.85
-  ) +
-  # Overlay thin white county boundary outlines
-  geom_sf(
-    data = ny_counties,
-    fill = NA,
-    color = "white",
-    linewidth = 0.25
-  ) +
-  # Print rounded outpatient clinics per 100k inside each upstate/Long Island county
-  geom_sf_text(
-    data = ny_counties_labeled,
-    aes(label = round(outp_per_100k)),
-    color = "#0b0405",
-    size = 2.5,
-    fontface = "bold"
-  ) +
-  # Apply custom Muted Steel Blue (#4A607A) for Urban and Soft Sage Green (#A7C4A0) for Rural
-  scale_fill_manual(
-    values = c(
-      "Urban (Metro)"     = "#4A607A",
-      "Rural (Non-Metro)" = "#A7C4A0"
-    ),
-    name = "Area Classification (USDA RUCA)"
-  ) +
-  # Add plot title, dynamic clinic count subtitle, and data source caption
-  labs(
-    title = "CMS Outpatient Rehabilitation Clinic Density in New York State",
-    subtitle = paste0("Unique clinics per 100,000 residents by county (Total N = ", comma(nrow(ny_outpatient_sf)), ")"),
-    caption = "Sources: CMS Doctors & Clinicians File, U.S. Census ACS (2023), & USDA ERS 2020 RUCA Codes"
-  ) +
-  # Strip gridlines/axes and style title and bottom legend
-  theme_void() +
-  theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
-    legend.position = "bottom"
-  )
-# Render Map 2 in the output
-map2
 
-# Figure 3: County-Level Per-Capita Comparison (62 NY Counties)
-# Set seed so jittered county points remain in fixed horizontal positions
-set.seed(42)
-fig3 <- ggplot(ny_county_df, aes(x = county_type, y = outp_per_100k, fill = county_type)) +
-  # Draw boxplots showing median and interquartile range (hiding duplicate outlier dots)
-  geom_boxplot(
-    width = 0.42,
-    alpha = 0.9,
-    outlier.shape = NA,
-    color = "#0b0405",
-    linewidth = 0.4
-  ) +
-  # Overlay individual county observations as jittered points
-  geom_jitter(
-    width = 0.12,
-    size = 2.1,
-    alpha = 0.75,
-    color = "#0b0405"
-  ) +
-  # Apply custom Muted Steel Blue (#4A607A) for Urban and Soft Sage Green (#A7C4A0) for Rural
-  scale_fill_manual(
-    values = c(
-      "Urban (Metro) County"     = "#4A607A",
-      "Rural (Non-Metro) County" = "#A7C4A0"
-    )
-  ) +
-  # Add plot title, subtitle, axis labels, and source caption
-  labs(
-    title = "Outpatient Rehabilitation Clinics per 100,000 Residents (NY Counties)",
-    subtitle = "Distribution across New York's 62 counties classified by majority USDA RUCA status",
-    x = NULL,
-    y = "Clinics per 100k Residents",
-    caption = "Sources: CMS Doctors & Clinicians File, U.S. Census ACS (2023), & USDA ERS 2020 RUCA Codes"
-  ) +
-  # Use minimal theme, hide redundant fill legend, and remove vertical gridlines
-  theme_minimal() +
-  theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
-    legend.position = "none",
-    panel.grid.major.x = element_blank()
-  )
-# Render Figure 3 in the output
-fig3
-
-# Figure 4: Inpatient Rehabilitation Deserts Across NY Counties
-fig4 <- ny_county_df %>%
+# Figure 2: Inpatient Rehabilitation Deserts Across NY Counties
+fig2 <- ny_county_df %>%
   # Count Urban vs. Rural counties with and without at least one IRF
   count(county_type, has_irf) %>%
   group_by(county_type) %>%
@@ -393,7 +297,107 @@ fig4 <- ny_county_df %>%
     legend.position = "bottom",
     panel.grid.major.x = element_blank()
   )
-# Render Figure 4 in the output
+# Render Figure 2 in the output
+fig2
+
+
+# Figure 3: NY Outpatient Clinic Density
+# Join per-capita outpatient rates to county shapes and exclude NYC boroughs to prevent label overlap
+ny_counties_labeled <- ny_counties %>%
+  left_join(ny_county_df %>% select(GEOID, outp_per_100k), by = "GEOID") %>%
+  filter(!NAME %in% c("New York", "Kings", "Queens", "Bronx", "Richmond"))
+
+fig3 <- ggplot() +
+  # Shade ZCTA polygons by Urban vs. Rural classification
+  geom_sf(
+    data = ny_zctas_ruca,
+    aes(fill = area_type),
+    color = NA,
+    alpha = 0.85
+  ) +
+  # Overlay thin white county boundary outlines
+  geom_sf(
+    data = ny_counties,
+    fill = NA,
+    color = "white",
+    linewidth = 0.25
+  ) +
+  # Print rounded outpatient clinics per 100k inside each upstate/Long Island county
+  geom_sf_text(
+    data = ny_counties_labeled,
+    aes(label = round(outp_per_100k)),
+    color = "#0b0405",
+    size = 2.5,
+    fontface = "bold"
+  ) +
+  # Apply custom Muted Steel Blue (#4A607A) for Urban and Soft Sage Green (#A7C4A0) for Rural
+  scale_fill_manual(
+    values = c(
+      "Urban (Metro)"     = "#4A607A",
+      "Rural (Non-Metro)" = "#A7C4A0"
+    ),
+    name = "Area Classification (USDA RUCA)"
+  ) +
+  # Add plot title, dynamic clinic count subtitle, and data source caption
+  labs(
+    title = "CMS Outpatient Rehabilitation Clinic Density in New York State",
+    subtitle = paste0("Unique clinics per 100,000 residents by county (Total N = ", comma(nrow(ny_outpatient_sf)), ")"),
+    caption = "Sources: CMS Doctors & Clinicians File, U.S. Census ACS (2023), & USDA ERS 2020 RUCA Codes"
+  ) +
+  # Strip gridlines/axes and style title and bottom legend
+  theme_void() +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    legend.position = "bottom"
+  )
+# Render Map 2 in the output
+fig3
+
+# Figure 4: County-Level Per-Capita Comparison (62 NY Counties)
+# Set seed so jittered county points remain in fixed horizontal positions
+set.seed(42)
+
+fig4 <- ggplot(ny_county_df, aes(x = county_type, y = outp_per_100k, fill = county_type)) +
+  # Draw boxplots showing median and interquartile range (hiding duplicate outlier dots)
+  geom_boxplot(
+    width = 0.42,
+    alpha = 0.9,
+    outlier.shape = NA,
+    color = "#0b0405",
+    linewidth = 0.4
+  ) +
+  # Overlay individual county observations as jittered points
+  geom_jitter(
+    width = 0.12,
+    size = 2.1,
+    alpha = 0.75,
+    color = "#0b0405"
+  ) +
+  # Apply custom Muted Steel Blue (#4A607A) for Urban and Soft Sage Green (#A7C4A0) for Rural
+  scale_fill_manual(
+    values = c(
+      "Urban (Metro) County"     = "#4A607A",
+      "Rural (Non-Metro) County" = "#A7C4A0"
+    )
+  ) +
+  # Add plot title, subtitle, axis labels, and source caption
+  labs(
+    title = "Outpatient Rehabilitation Clinics per 100,000 Residents (NY Counties)",
+    subtitle = "Distribution across New York's 62 counties classified by majority USDA RUCA status",
+    x = NULL,
+    y = "Clinics per 100k Residents",
+    caption = "Sources: CMS Doctors & Clinicians File, U.S. Census ACS (2023), & USDA ERS 2020 RUCA Codes"
+  ) +
+  # Use minimal theme, hide redundant fill legend, and remove vertical gridlines
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    legend.position = "none",
+    panel.grid.major.x = element_blank()
+  )
+# Render Figure 3 in the output
 fig4
 
 # Table and Statistical Analysis
@@ -447,7 +451,7 @@ modelsummary(
   ),
   stars = TRUE,
   gof_omit = "IC|Log|RMSE",
-  title = "Table 2: OLS Regression Predicting Outpatient Rehabilitation Clinic Density"
+  title = "Table 3: OLS Regression Predicting Outpatient Rehabilitation Clinic Density"
 )
 
 # Graph OLS Regression Line
@@ -483,10 +487,9 @@ fig5 <- ggplot(ols_coefs, aes(x = estimate, y = reorder(term_clean, estimate))) 
 
 fig5
 
-
 # Save the figures
-ggsave("Figures/map1.png", plot = map1, width = 8, height = 5, dpi = 300, bg = "white")
-ggsave("Figures/map2.png", plot = map2, width = 8, height = 5, dpi = 300, bg = "white")
+ggsave("Figures/fig1.png", plot = map1, width = 8, height = 5, dpi = 300, bg = "white")
+ggsave("Figures/fig2.png", plot = map2, width = 8, height = 5, dpi = 300, bg = "white")
 ggsave("Figures/fig3.png", plot = fig3, width = 8, height = 5, dpi = 300, bg = "white")
 ggsave("Figures/fig4.png", plot = fig4, width = 8, height = 5, dpi = 300, bg = "white")
 ggsave("Figures/fig5.png", plot = fig5, width = 8, height = 5, dpi =300, bg ="white")
