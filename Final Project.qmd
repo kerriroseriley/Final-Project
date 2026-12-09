@@ -5,6 +5,7 @@ format:
   pdf: default
 ---
 
+
 ## Introduction
 
 
@@ -14,13 +15,32 @@ format:
 
 
 ## Research Design 
-Data: 
+Data Sets: 
 
-I used the Inpatient Rehabilitation Facility - Provider Data (CSV) published by the Centers for Medicare and Medicaid Services (CMS). 
+Centers for Medicare and Medicaid Services (CMS), Inpatient Rehabilitation Facility (CSV): https://data.cms.gov/provider-data/dataset/v9e4-nwhh
+- renames file as 'Inpatient.csv'
 
+Centers for Medicare and Medicaid Services (CMS), Doctors and Clinicians: https://data.cms.gov/provider-data/topics/doctors-clinicians
+
+
+DAC_NationalDownloadableFile.csv
+
+RUCA-codes-2020-zipcode.csv
+
+NST-EST2025-POP.xlsx
 
 
 ## Analysis and Results 
+
+
+
+
+# Table 1
+```{r}
+#| echo: false
+
+kable(summary_table, caption = "Table 1: Inpatient and Outpatient Rehabilitation Supply Across NY Counties")
+```
 
 # Figure 1
 ![Figure 1](Figures/fig1.png){fig-align="center" width="70%"}
@@ -34,13 +54,46 @@ I used the Inpatient Rehabilitation Facility - Provider Data (CSV) published by 
 
 # Figure 4
 ![Figure 4](Figures/fig4.png){fig-align="center" width="70%"}
-# Table 1
-![Table 1](Figures/table1.png){fig-align="center" width="70%"}
+```{r}
+#| include: false
 
+# Paste everything from library(tidyverse) down to the end of your script here
+# (Remove the kable() and modelsummary() print lines from this top chunk so they only print where you place them below)
+```
+
+
+
+```{r}
+#| echo: false
+
+kable(t_tests_table, caption = "Table 2: Two-Sample Welch t-Tests Comparing Rural and Urban NY Counties")
+```
 
 
 # Figure 5
 ![Figure 5](Figures/fig5.png){fig-align="center" width="70%"}
 
 
+```{r}
+#| echo: false
+
+modelsummary(
+  list("Outpatient Clinics / 100k" = ols_ny),
+  coef_rename = c(
+    "(Intercept)"          = "Intercept",
+    "pct_urban_zctas"      = "Urban ZCTA Share (0 to 1)",
+    "I(med_incomeE/10000)" = "Median Household Income ($10k)",
+    "log(total_popE)"      = "Log Total Population"
+  ),
+  stars = TRUE,
+  gof_omit = "IC|Log|RMSE",
+  title = "Table 3: OLS Regression Predicting Outpatient Rehabilitation Clinic Density"
+)
+```
+
+
 ## Conclusion
+
+
+
+

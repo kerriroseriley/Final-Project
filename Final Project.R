@@ -488,8 +488,8 @@ fig5 <- ggplot(ols_coefs, aes(x = estimate, y = reorder(term_clean, estimate))) 
 fig5
 
 # Save the figures
-ggsave("Figures/fig1.png", plot = map1, width = 8, height = 5, dpi = 300, bg = "white")
-ggsave("Figures/fig2.png", plot = map2, width = 8, height = 5, dpi = 300, bg = "white")
+ggsave("Figures/fig1.png", plot = fig1, width = 8, height = 5, dpi = 300, bg = "white")
+ggsave("Figures/fig2.png", plot = fig2, width = 8, height = 5, dpi = 300, bg = "white")
 ggsave("Figures/fig3.png", plot = fig3, width = 8, height = 5, dpi = 300, bg = "white")
 ggsave("Figures/fig4.png", plot = fig4, width = 8, height = 5, dpi = 300, bg = "white")
 ggsave("Figures/fig5.png", plot = fig5, width = 8, height = 5, dpi =300, bg ="white")
