@@ -6,10 +6,19 @@ format:
 ---
 
 ## Introduction
+Access to quality physical, occupational, and speech rehabilitation is critical for recovery after medical events, surgeries, and chronic healthcare conditions. However, there are geographic disparities in rehabilitative services infrstructure, often leaving rural communities at a disadvantage. Understanding the spatial distribution of inpatient and outpatient rehabilitative services can help pionpoint gaps and inform policies to ameliorate this social problem.
 
+/nThis study evaluates geographic disparities in rehabilitation service infrastructure across all 62 counties in New York State using demographic and adminstrtaive data from the Center for Medicare and Medicaid Services (CMS), the USDA Economic Research services (2020 RUCA Codes), and U.S. Census population data. 
 
+By pairing spatial mapping and two Welch's t-test with ordinary least squares (OLS)
+regression modeling, this project will examine whether rural-urban disparities exist in NYS, and the extent to which county-level populations scale and median household income drive outpatient clinic availability, 
 
 ## Hypothesis
+I had two hypotheses for my data analysis:
+
+1.  Rural (non-metro) counties have significant lower per-capita inpatient rehabilitation facilities (IRFs) than urban (metro) counties, and have a higher likelihood of having zero Medicare certified IRFs than urban counties.
+
+2. Rural counties will exhibit significantly lower per-capita densities of outpatient physical, occupational, and speech therapy clinics per 100,000 residents than urban counties.
 
 
 ## Research Design 
@@ -87,7 +96,6 @@ kable(
 #| echo: false
 #| warning: false
 #| message: false
-#| tbl-pos: "H"
 
 modelsummary(
   list("Outpatient Clinics / 100k" = ols_ny),
@@ -103,8 +111,11 @@ modelsummary(
 )
 ```
 
+\clearpage
 
 ## Conclusion
-Conclusion
+The empirical findings strongly support both hypotheses, revealing substantial geographic disparities in rehabilitation services in New York State. Across the state's 30 rural counties, only two Medicare-certified inpatient facilities exist (0.06 per 100,000 residents). This leaves about 93% of rural counties as IRF deserts. By contrast, New York's 32 urban counties contain 40 IRFs (0.32 per 100,000 residents), with only 31% (10/32) lacking an inpatient facility. This had a statistical significance difference of 62 percentage points (t=6.52, p<0.001).
 
+A similar disparity appears in outpatient care. Rural counties average 9.75 outpatient clinics per 100,000 residents (185 total), compared to 15.98 clinics per 100,000 residents in urban counties (3,589 total clinics), representing a statistically significant gap of 6.22 clinics per 100,000 residents (t=-4.14, p<0.001). However, multivariate OLS regression (R^2=0.606) demonstrates that when controlling for population and population income, urban ZCTA share alone is not a statistically significant predictor (β=-2.174, p>0.10). Instead, outpatient clinic density is strongly and positively driven by both log total population (β=2.289, p<0.001) and median household income (β=1.987 per $10k, p<0.001).
 
+Together, these results indicate that rural New Yorkers face structural barriers to both acute inpatient rehabilitation and outpatient therapy, requiring long distances that can delay recovery and worsen functional outcomes. Furthermore, because outpatient clinic supply tracks closely with market size and household income,lower-income and sparsely population counties are disadvantages.
