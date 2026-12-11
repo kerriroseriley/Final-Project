@@ -5,15 +5,6 @@ format:
   pdf: default
 ---
 
-```{r setup}
-#| include: false
-library(knitr)
-library(modelsummary)
-
-# Load saved table and model objects from your R script
-load("Data/project_tables.RData")
-```
-
 ## Introduction
 
 
@@ -41,32 +32,72 @@ NST-EST2025-POP.xlsx
 
 ```{r}
 #| echo: false
-kable(summary_table, caption = "Inpatient and Outpatient Rehabilitation Supply Across NY Counties")
+#| warning: false
+#| message: false
+#| tbl-pos: "H"
+
+library(knitr)
+library(modelsummary)
+
+load("Data/project_tables.RData")
+
+# Clean up Table 1 labels and shorten headers so nothing wraps awkwardly
+summary_clean <- summary_table
+summary_clean <- gsub(" County", "", summary_clean)
+colnames(summary_clean) <- c(
+  "County Type",
+  "Counties",
+  "Population",
+  "Total IRFs",
+  "Zero-IRF (%)",
+  "IRFs / 100k",
+  "Outp. Clinics",
+  "Mean Outp. / 100k",
+  "Med. Outp. / 100k"
+)
+
+kable(
+  summary_clean,
+  align = c("l", rep("r", 8)),
+  caption = "Inpatient and Outpatient Rehabilitation Supply Across NY Counties"
+)
 ```
 
-![Figure 1](Figures/fig1.png){fig-align="center" width="70%"}
+![CMS Inpatient Rehabilitation Facilities in New York State](Figures/fig1.png){fig-align="center" width="85%" fig-pos="H"}
 
-![Figure 2](Figures/fig2.png){fig-align="center" width="70%"}
+![Inpatient Rehabilitation Deserts Across New York Counties](Figures/fig2.png){fig-align="center" width="85%" fig-pos="H"}
 
-![Figure 3](Figures/fig3.png){fig-align="center" width="70%"}
+![CMS Outpatient Rehabilitation Clinic Density in New York State](Figures/fig3.png){fig-align="center" width="85%" fig-pos="H"}
 
-![Figure 4](Figures/fig4.png){fig-align="center" width="70%"}
+![Outpatient Rehabilitation Clinics per 100,000 Residents (NY Counties)](Figures/fig4.png){fig-align="center" width="85%" fig-pos="H"}
 
 ```{r}
 #| echo: false
-kable(t_tests_table, caption = "Two-Sample Welch t-Tests Comparing Rural and Urban NY Counties")
+#| warning: false
+#| message: false
+#| tbl-pos: "H"
+
+kable(
+  t_tests_table,
+  align = c("l", rep("r", 5)),
+  caption = "Two-Sample Welch t-Tests Comparing Rural and Urban NY Counties"
+)
 ```
 
-![Figure 5](Figures/fig5.png){fig-align="center" width="70%"}
+![OLS Regression Predictors of Outpatient Clinic Density](Figures/fig5.png){fig-align="center" width="85%" fig-pos="H"}
 
 ```{r}
 #| echo: false
+#| warning: false
+#| message: false
+#| tbl-pos: "H"
+
 modelsummary(
   list("Outpatient Clinics / 100k" = ols_ny),
   coef_rename = c(
     "(Intercept)"          = "Intercept",
     "pct_urban_zctas"      = "Urban ZCTA Share (0 to 1)",
-    "I(med_incomeE/10000)" = "Median Household Income (\\\$10k)",
+    "I(med_incomeE/10000)" = "Median Household Income ($10k)",
     "log(total_popE)"      = "Log Total Population"
   ),
   stars = TRUE,
@@ -77,6 +108,5 @@ modelsummary(
 
 
 ## Conclusion
-
 
 
