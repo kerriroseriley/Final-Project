@@ -41,26 +41,23 @@ library(modelsummary)
 
 load("Data/project_tables.RData")
 
-# Clean up Table 1 labels and shorten headers so nothing wraps awkwardly
-summary_clean <- summary_table
-summary_clean <- gsub(" County", "", summary_clean)
-colnames(summary_clean) <- c(
-  "County Type",
-  "Counties",
-  "Population",
-  "Total IRFs",
-  "Zero-IRF (%)",
-  "IRFs / 100k",
-  "Outp. Clinics",
-  "Mean Outp. / 100k",
-  "Med. Outp. / 100k"
-)
-
 kable(
-  summary_clean,
+  summary_table,
+  col.names = c(
+    "County Type",
+    "Counties",
+    "Population",
+    "Total IRFs",
+    "Zero-IRF (%)",
+    "IRFs / 100k",
+    "Outp. Clinics",
+    "Mean Outp. / 100k",
+    "Med. Outp. / 100k"
+  ),
   align = c("l", rep("r", 8)),
   caption = "Inpatient and Outpatient Rehabilitation Supply Across NY Counties"
 )
+
 ```
 
 ![CMS Inpatient Rehabilitation Facilities in New York State](Figures/fig1.png){fig-align="center" width="85%" fig-pos="H"}
@@ -108,5 +105,6 @@ modelsummary(
 
 
 ## Conclusion
+Conclusion
 
 
