@@ -13,6 +13,7 @@ Integrating county-level adminstrative and demographic data from CMS Inpatient R
 
 Results reveal severe rural-urban gaps in rehabiltation infrastructure. Accross NYS's 30 rural counties, only two Medicare-certified inpatient rehabilitation facilities operate (0.06 per 100,000 residents), leaving 93% of rural counties as inpatient deserts compared to 31% of urban counties, a statistically significant 62-percentage point difference (t=6.52, p<0.001). Similarly, rural counties average 9.75 outpatient clinics per 100,000 residents versus 15.98 in urban counties (t=-4.14, p<0.001). However, multivariate OLS regression demonstrates that while urban ZCTA share alone is not statistically significant (B=-2.174, p>0.10), outpatient clinic density is strongly driven by log total population (B=2.289, p<0.001) and median household income (B=1.987 per $10k, p<0.001),showing structural access barriers in sparselt populated, lower-income communities. 
 
+\newpage
 ## Introduction
 Access to quality physical, occupational, and speech rehabilitation is critical for recovery after medical events, surgeries, and chronic healthcare conditions. However, there are geographic disparities in rehabilitative services infrastructure, often leaving rural communities at a disadvantage. Understanding the spatial distribution of inpatient and outpatient rehabilitative services can help pinpoint gaps and inform policies to ameliorate this social problem.
 
