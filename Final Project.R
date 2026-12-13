@@ -7,14 +7,14 @@
 setwd("~/Desktop/Current Classes/R/Final Project")
 
 # Import Packages
-library(tidyverse) # Core data wrangling and plotting (ggplot2, dplyr, readr, stringr)
-library(sf) # Spatial data handling and geom_sf() mapping
-library(tigris) # Download U.S. Census NY state, county, and ZCTA shapefiles
-library(tidycensus) # Fetch NY county population and median household income from ACS
+library(tidyverse)    # Core data wrangling and plotting (ggplot2, dplyr, readr, stringr)
+library(sf)           # Spatial data handling and geom_sf() mapping
+library(tigris)       # Download U.S. Census NY state, county, and ZCTA shapefiles
+library(tidycensus)   # Fetch NY county population and median household income from ACS
 library(tidygeocoder) # Batch geocode street addresses into latitude/longitude coordinates
-library(scales) # Format numbers with commas and percentages
-library(knitr) # Render clean summary tables in Quarto
-library(broom) # Tidy statistical and regression outputs
+library(scales)       # Format numbers with commas and percentages
+library(knitr)        # Render clean summary tables in Quarto
+library(broom)        # Tidy statistical and regression outputs
 library(modelsummary)
 
 # Cache downloaded Census shapefiles locally so they don't re-download every run
@@ -230,13 +230,16 @@ fig1 <- ggplot() +
   # Strip gridlines/axes and style title and bottom legend per Healy guidelines
   theme_void() +
   theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
+    plot.title = element_text(size = 11.5, face = "bold"),
+    plot.subtitle = element_text(size = 8.5),
+    plot.caption = element_text(size = 7.5, color = "gray40", hjust = 0),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.margin = margin(t = 8, r = 12, b = 8, l = 12),
     legend.position = "bottom"
   )
 # Render Map 1 in the output
 fig1
-
 
 
 # Figure 2: Inpatient Rehabilitation Deserts Across NY Counties
@@ -292,8 +295,12 @@ fig2 <- ny_county_df %>%
   # Use minimal theme with bottom legend and clean horizontal gridlines
   theme_minimal() +
   theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
+    plot.title = element_text(size = 11.5, face = "bold"),
+    plot.subtitle = element_text(size = 8.5),
+    plot.caption = element_text(size = 7.5, color = "gray40", hjust = 0),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.margin = margin(t = 8, r = 12, b = 8, l = 12),
     legend.position = "bottom",
     panel.grid.major.x = element_blank()
   )
@@ -347,12 +354,17 @@ fig3 <- ggplot() +
   # Strip gridlines/axes and style title and bottom legend
   theme_void() +
   theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
+    plot.title = element_text(size = 11.5, face = "bold"),
+    plot.subtitle = element_text(size = 8.5),
+    plot.caption = element_text(size = 7.5, color = "gray40", hjust = 0),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.margin = margin(t = 8, r = 12, b = 8, l = 12),
     legend.position = "bottom"
   )
 # Render Map 2 in the output
 fig3
+
 
 # Figure 4: County-Level Per-Capita Comparison (62 NY Counties)
 # Set seed so jittered county points remain in fixed horizontal positions
@@ -392,13 +404,18 @@ fig4 <- ggplot(ny_county_df, aes(x = county_type, y = outp_per_100k, fill = coun
   # Use minimal theme, hide redundant fill legend, and remove vertical gridlines
   theme_minimal() +
   theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
+    plot.title = element_text(size = 11.5, face = "bold"),
+    plot.subtitle = element_text(size = 8.5),
+    plot.caption = element_text(size = 7.5, color = "gray40", hjust = 0),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.margin = margin(t = 8, r = 12, b = 8, l = 12),
     legend.position = "none",
     panel.grid.major.x = element_blank()
   )
 # Render Figure 3 in the output
 fig4
+
 
 # Table and Statistical Analysis
 # Summarize population, IRF counts, desert shares, and outpatient rates by county type
@@ -440,7 +457,6 @@ kable(t_tests_table, caption = "Table 2: Two-Sample Welch t-Tests Comparing Rura
 # Statistical Test 3: OLS Regression controlling for Income & Population Size
 ols_ny <- lm(outp_per_100k ~ pct_urban_zctas + I(med_incomeE / 10000) + log(total_popE), data = ny_county_df)
 
-
 modelsummary(
   list("Outpatient Clinics / 100k" = ols_ny),
   coef_rename = c(
@@ -480,8 +496,12 @@ fig5 <- ggplot(ols_coefs, aes(x = estimate, y = reorder(term_clean, estimate))) 
   ) +
   theme_minimal() +
   theme(
-    plot.title = element_text(size = 15, face = "bold"),
-    plot.subtitle = element_text(size = 10),
+    plot.title = element_text(size = 11.5, face = "bold"),
+    plot.subtitle = element_text(size = 8.5),
+    plot.caption = element_text(size = 7.5, color = "gray40", hjust = 0),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.margin = margin(t = 8, r = 12, b = 8, l = 12),
     panel.grid.major.y = element_blank()
   )
 
@@ -497,4 +517,3 @@ ggsave("Figures/fig5.png", plot = fig5, width = 6.5, height = 3.2, dpi = 300, bg
 
 # Save table objects for Quarto PDF rendering
 save(summary_table, t_tests_table, ols_ny, file = "Data/project_tables.RData")
-
