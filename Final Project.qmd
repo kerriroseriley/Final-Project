@@ -41,24 +41,26 @@ This study tests three hypotheses:
 
 3. Outpatient clinic availability will show a positive relationship with both county population scale and median household income, and a negative relationship with rural classification when modeled independently.
 
+\newpage
 **Rationale:** IRFs carry high infrastructure and specialized staffing costs that require large patient volume to remain financially viable. Similarly, outpatient clinics rely on referral networks, clinician recruitment, and favorable payer mixes, making wealthier and more densely populated counties more attractive for clinic expansion.
 
 **Confounding Variables:** To fully isolate the effects of rurality, population scale, and income, an ideal specification also accounts for underlying clinical demand and payer-mix confounders—specifically the share of residents aged 65 and older, county-level disability or chronic condition prevalence, and health insurance coverage rates. While the present OLS model focuses on structural demographic scale and household income, incorporating clinical demand indicators represents an important direction for future modeling.
 
+\newpage
 ## Research Design 
 **Data Sources and Preparation**
 
 This study integrates four publicly available administrative and demographic datasets aggregated to the county level across all 62 counties in New York State (NYS):
 
-1. **CMS Inpatient Rehabilitation Facility (IRF) Data (`Inpatient.csv`):** Obtained from the Centers for Medicare & Medicaid Services (CMS), this dataset identifies all Medicare-certified inpatient rehabilitation facilities across NYS ($N = 42$). Facility addresses and ZIP codes are geocoded and aggregated to calculate county-level IRF counts and per-capita rates per 100,000 residents.
+1. CMS Inpatient Rehabilitation Facility (IRF) Data (Inpatient.csv): Downloaded from the Centers for Medicare & Medicaid Services (CMS) Provider Data Catalog ([https://data.cms.gov/provider-data/dataset/v9e4-nwhh](https://data.cms.gov/provider-data/dataset/v9e4-nwhh); originally downloaded as Inpatient_Rehabilitation_Facility-Provider_Data_Sep2026_2.csv and renamed to Inpatient.csv for scripting workflows). This dataset identifies all Medicare-certified inpatient rehabilitation facilities across NYS (N=42). Facility addresses and ZIP codes are geocoded and aggregated to calculate county-level IRF counts and per-capita rates per 100,000 residents.
 
-2. **CMS Doctors and Clinicians National Downloadable File (`DAC_NationalDownloadableFile.csv`):** Obtained from CMS, this clinician-level registry is filtered to active physical therapists, occupational therapists, and speech-language pathologists practicing in NYS. Records are deduplicated by unique practice location ($N = 3,795$) and aggregated to measure county-level outpatient rehabilitation clinic counts and per-capita densities per 100,000 residents.
+2. CMS Doctors and Clinicians National Downloadable File (DAC_NationalDownloadableFile.csv): Downloaded directly from the CMS Provider Data Catalog ([https://data.cms.gov/provider-data/dataset/mj5m-pzi6](https://data.cms.gov/provider-data/dataset/mj5m-pzi6); retained under its original filename). This clinician-level registry is filtered to active physical therapists, occupational therapists, and speech-language pathologists practicing in NYS. Records are deduplicated by unique practice location (N=3,795) and aggregated to measure county-level outpatient rehabilitation clinic counts and per-capita densities per 100,000 residents.
 
-3. **USDA 2020 Rural-Urban Commuting Area (RUCA) Codes (`RUCA-codes-2020-zipcode.csv`):** Obtained from the USDA Economic Research Service, this ZIP-code-level classification scheme measures population density, urbanization, and daily commuting flows. ZIP codes are mapped to NYS counties to classify each county into metropolitan (urban) or non-metropolitan (rural) status based on majority urban ZCTA share.
+3. USDA 2020 Rural-Urban Commuting Area (RUCA) Codes (RUCA-codes-2020-zipcode.csv): Downloaded from the USDA Economic Research Service ([https://www.ers.usda.gov/data-products/rural-urban-commuting-area-codes](https://www.ers.usda.gov/data-products/rural-urban-commuting-area-codes); retained under its original filename). This ZIP-code-level classification scheme measures population density, urbanization, and daily commuting flows. ZIP codes are mapped to NYS counties to classify each county into metropolitan (urban) or non-metropolitan (rural) status based on majority urban ZCTA share.
 
-4. **U.S. Census Bureau 2023 5-Year American Community Survey (ACS):** County-level population counts (`B01003_001`) and median household income (`B19013_001`) provide the denominator for calculating per-capita facility rates and serve as primary predictors (with population log-transformed to account for right-skewness across New York City boroughs versus rural upstate counties).
+4. U.S. Census Bureau Demographic & Population Data (NST-EST2025-POP.xlsx and 2023 5-Year ACS): Downloaded from the U.S. Census Bureau ([https://www.census.gov/data/developers/data-sets/acs-5year/2023.html](https://www.census.gov/data/developers/data-sets/acs-5year/2023.html)), alongside the Vintage 2025 Population Estimates file (NST-EST2025-POP.xlsx, retained under its original filename). County-level population counts (B01003_001 / population estimates) and median household income (B19013_001) provide the denominator for calculating per-capita facility rates and serve as primary predictors (with population log-transformed to account for right-skewness across New York City boroughs versus rural upstate counties).
 
-
+\newpage
 **Analytical and Visualization Techniques**
 
 To evaluate geographic disparities and structural drivers of rehabilitation supply, this study employs a three-part analytical strategy:
@@ -126,7 +128,7 @@ kable(
 
 \newpage
 
-**Structural Drivers of Outpatient Supply**
+**Structural Drivers of Outpatient Supply: OLS Regression Analysis**
 
 Because rurality often overlaps with smaller market scale and lower household purchasing power, Table 3 estimates a multivariable OLS regression predicting outpatient clinic density as a function of urban ZCTA share, median household income, and log total population ($R^2 = 0.603$). Controlling for economic and demographic scale, urban ZCTA share alone is not statistically significant ($\beta = -2.254$, $p > 0.10$). Instead, as visualized by the 95% confidence intervals in Figure 5, outpatient clinic supply is strongly driven by log total population ($\beta = 2.317$, $p < 0.001$) and median household income ($\beta = 1.971$ per \$10k, $p < 0.001$), demonstrating that structural barriers in sparsely populated, lower-income counties—rather than rural classification alone—govern outpatient access.
 
@@ -163,3 +165,5 @@ The empirical findings strongly support Hypotheses 1 and 2 and partially support
 A similar disparity appears in outpatient care. Rural counties average 9.79 outpatient clinics per 100,000 residents (184 total), compared to 15.99 clinics per 100,000 residents in urban counties (3,611 total), representing a statistically significant gap of 6.20 clinics per 100,000 residents ($t = -4.13$, $p < 0.001$). However, multivariable OLS regression ($R^2 = 0.603$) demonstrates that when controlling for population scale and household income, urban ZCTA share alone is not a statistically significant predictor ($\beta = -2.254$, $p > 0.10$). Instead, outpatient clinic density is strongly and positively driven by both log total population ($\beta = 2.317$, $p < 0.001$) and median household income ($\beta = 1.971$ per \$10k, $p < 0.001$).
 
 Together, these results indicate that rural New Yorkers face structural barriers to both acute inpatient rehabilitation and outpatient therapy, requiring long travel distances that can delay recovery and worsen functional outcomes. Furthermore, because outpatient clinic supply tracks closely with market size and household income, lower-income and sparsely populated counties are systematically disadvantaged.
+
+

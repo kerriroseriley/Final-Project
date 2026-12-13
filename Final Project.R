@@ -236,9 +236,9 @@ fig1 <- ggplot() +
     plot.title.position = "plot",
     plot.caption.position = "plot",
     plot.margin = margin(t = 8, r = 14, b = 12, l = 18),
-    legend.position = "bottom"
+    legend.position = c(0.18, 0.82)
   )
-# Render Map 1 in the output
+# Render Map 1
 fig1
 
 
@@ -348,7 +348,7 @@ fig3 <- ggplot() +
   # Add plot title, dynamic clinic count subtitle, and data source caption
   labs(
     title = "CMS Outpatient Rehabilitation Clinic Density in New York State",
-    subtitle = paste0("Unique clinics per 100,000 residents by county (Total N = ", comma(nrow(ny_outpatient_sf)), ")"),
+    subtitle = paste0("Unique clinics per 100,000 residents by county (Total N = ", comma(sum(ny_county_df$outp_count)), ")"),
     caption = "Sources: CMS Doctors & Clinicians File, U.S. Census ACS (2023), & USDA ERS 2020 RUCA Codes"
   ) +
   # Strip gridlines/axes and style title and bottom legend
@@ -360,7 +360,7 @@ fig3 <- ggplot() +
     plot.title.position = "plot",
     plot.caption.position = "plot",
     plot.margin = margin(t = 8, r = 14, b = 12, l = 18),
-    legend.position = "bottom"
+    legend.position = c(0.18, 0.82),
   )
 # Render Map 2 in the output
 fig3
