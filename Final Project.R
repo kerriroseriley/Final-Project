@@ -7,14 +7,14 @@
 setwd("~/Desktop/Current Classes/R/Final Project")
 
 # Import Packages
-library(tidyverse)    # Core data wrangling and plotting (ggplot2, dplyr, readr, stringr)
-library(sf)           # Spatial data handling and geom_sf() mapping
-library(tigris)       # Download U.S. Census NY state, county, and ZCTA shapefiles
-library(tidycensus)   # Fetch NY county population and median household income from ACS
+library(tidyverse) # Core data wrangling and plotting (ggplot2, dplyr, readr, stringr)
+library(sf) # Spatial data handling and geom_sf() mapping
+library(tigris) # Download U.S. Census NY state, county, and ZCTA shapefiles
+library(tidycensus) # Fetch NY county population and median household income from ACS
 library(tidygeocoder) # Batch geocode street addresses into latitude/longitude coordinates
-library(scales)       # Format numbers with commas and percentages
-library(knitr)        # Render clean summary tables in Quarto
-library(broom)        # Tidy statistical and regression outputs
+library(scales) # Format numbers with commas and percentages
+library(knitr) # Render clean summary tables in Quarto
+library(broom) # Tidy statistical and regression outputs
 library(modelsummary)
 
 # Cache downloaded Census shapefiles locally so they don't re-download every run
@@ -488,11 +488,12 @@ fig5 <- ggplot(ols_coefs, aes(x = estimate, y = reorder(term_clean, estimate))) 
 fig5
 
 # Save the figures
-ggsave("Figures/fig1.png", plot = fig1, width = 8, height = 5, dpi = 300, bg = "white")
-ggsave("Figures/fig2.png", plot = fig2, width = 8, height = 5, dpi = 300, bg = "white")
-ggsave("Figures/fig3.png", plot = fig3, width = 8, height = 5, dpi = 300, bg = "white")
-ggsave("Figures/fig4.png", plot = fig4, width = 8, height = 5, dpi = 300, bg = "white")
-ggsave("Figures/fig5.png", plot = fig5, width = 8, height = 5, dpi =300, bg ="white")
+ggsave("Figures/fig1.png", plot = fig1, width = 6.5, height = 4.3, dpi = 300, bg = "white")
+ggsave("Figures/fig3.png", plot = fig3, width = 6.5, height = 4.3, dpi = 300, bg = "white")
+
+ggsave("Figures/fig2.png", plot = fig2, width = 6.5, height = 3.4, dpi = 300, bg = "white")
+ggsave("Figures/fig4.png", plot = fig4, width = 6.5, height = 3.4, dpi = 300, bg = "white")
+ggsave("Figures/fig5.png", plot = fig5, width = 6.5, height = 3.2, dpi = 300, bg = "white")
 
 # Save table objects for Quarto PDF rendering
 save(summary_table, t_tests_table, ols_ny, file = "Data/project_tables.RData")
