@@ -418,23 +418,46 @@ fig4
 
 
 # Table and Statistical Analysis
-# Summarize population, IRF counts, desert shares, and outpatient rates by county type
-summary_table <- ny_county_df %>%
-  group_by(county_type) %>%
-  summarize(
-    Counties = n(),
-    `Total Population` = comma(sum(total_popE)),
-    `Total IRFs` = sum(irf_count),
-    `Counties w/ Zero IRFs (%)` = round(mean(irf_count == 0) * 100, 1),
-    `Mean IRFs / 100k` = round(mean(irf_per_100k), 2),
-    `Total Outpatient Clinics` = comma(sum(outp_count)),
-    `Mean Outpatient / 100k` = round(mean(outp_per_100k), 2),
-    `Median Outpatient / 100k` = round(median(outp_per_100k), 2),
-    .groups = "drop"
+# Build a clean, vertical summary table using only base tidyverse + knitr::kable()
+summary_table <- tibble(
+  Metric = c(
+    "Number of Counties",
+    "Total Population",
+    "Total Inpatient Facilities (IRFs)",
+    "Counties with Zero IRFs (Inpatient Deserts)",
+    "Mean IRFs per 100,000 Residents",
+    "Total Outpatient Clinics",
+    "Mean Outpatient Clinics per 100,000 Residents",
+    "Median Outpatient Clinics per 100,000 Residents"
+  ),
+  `Rural (Non-Metro)` = c(
+    sum(ny_county_df$county_type == "Rural (Non-Metro) County"),
+    comma(sum(ny_county_df$total_popE[ny_county_df$county_type == "Rural (Non-Metro) County"])),
+    sum(ny_county_df$irf_count[ny_county_df$county_type == "Rural (Non-Metro) County"]),
+    paste0(round(mean(ny_county_df$irf_count[ny_county_df$county_type == "Rural (Non-Metro) County"] == 0) * 100, 1), "%"),
+    sprintf("%.2f", mean(ny_county_df$irf_per_100k[ny_county_df$county_type == "Rural (Non-Metro) County"])),
+    comma(sum(ny_county_df$outp_count[ny_county_df$county_type == "Rural (Non-Metro) County"])),
+    sprintf("%.2f", mean(ny_county_df$outp_per_100k[ny_county_df$county_type == "Rural (Non-Metro) County"])),
+    sprintf("%.2f", median(ny_county_df$outp_per_100k[ny_county_df$county_type == "Rural (Non-Metro) County"]))
+  ),
+  `Urban (Metro)` = c(
+    sum(ny_county_df$county_type == "Urban (Metro) County"),
+    comma(sum(ny_county_df$total_popE[ny_county_df$county_type == "Urban (Metro) County"])),
+    sum(ny_county_df$irf_count[ny_county_df$county_type == "Urban (Metro) County"]),
+    paste0(round(mean(ny_county_df$irf_count[ny_county_df$county_type == "Urban (Metro) County"] == 0) * 100, 1), "%"),
+    sprintf("%.2f", mean(ny_county_df$irf_per_100k[ny_county_df$county_type == "Urban (Metro) County"])),
+    comma(sum(ny_county_df$outp_count[ny_county_df$county_type == "Urban (Metro) County"])),
+    sprintf("%.2f", mean(ny_county_df$outp_per_100k[ny_county_df$county_type == "Urban (Metro) County"])),
+    sprintf("%.2f", median(ny_county_df$outp_per_100k[ny_county_df$county_type == "Urban (Metro) County"]))
   )
+)
 
 # Format Table 1 cleanly for Quarto PDF rendering
-kable(summary_table, caption = "Table 1: Inpatient and Outpatient Rehabilitation Supply Across NY Counties")
+kable(
+  summary_table,
+  align = c("l", "r", "r"),
+  caption = "Inpatient and Outpatient Rehabilitation Supply Across NY Counties"
+)
 
 # Combine both t-tests into Table 2 for Quarto PDF
 t_tests_table <- bind_rows(
@@ -452,7 +475,7 @@ t_tests_table <- bind_rows(
     `p-value`     = ifelse(p.value < 0.001, "< 0.001", sprintf("%.3f", p.value))
   )
 
-kable(t_tests_table, caption = "Table 2: Two-Sample Welch t-Tests Comparing Rural and Urban NY Counties")
+kable(t_tests_table, caption = "Two-Sample Welch t-Tests Comparing Rural and Urban NY Counties")
 
 # Statistical Test 3: OLS Regression controlling for Income & Population Size
 ols_ny <- lm(outp_per_100k ~ pct_urban_zctas + I(med_incomeE / 10000) + log(total_popE), data = ny_county_df)
@@ -467,7 +490,7 @@ modelsummary(
   ),
   stars = TRUE,
   gof_omit = "IC|Log|RMSE",
-  title = "Table 3: OLS Regression Predicting Outpatient Rehabilitation Clinic Density"
+  title = "OLS Regression Predicting Outpatient Rehabilitation Clinic Density"
 )
 
 # Graph OLS Regression Line

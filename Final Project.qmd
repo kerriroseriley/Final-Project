@@ -4,7 +4,7 @@ subtitle: "A Spatial and Regression Analysis of Rural-Urban Healthcare Access"
 author: "Kerri Rose Riley"
 date: "December 2026"
 abstract: |
-  Access to quality physical, occupational, and speech rehabilitation is critical for recovery following medical events, surgeries, and chronic health conditions, yet geographic disparities in healthcare infrastructure often leave rural communities underserved. This study evaluates spatial disparities in inpatient and outpatient rehabilitation supply across all 62 counties in NYS and examines the demographic and socioeconomic factors driving outpatient clinic distribution. Integrating county-level administrative and demographic data from CMS Inpatient Rehabilitation Facility and Doctors and Clinicians datasets, USDA Economic Research Service 2020 Rural-Urban Commuting Areas (RUCA) codes, and U.S. Census population and income estimates, this analysis combines spatial choropleth mapping with two independent Welch's *t*-tests and ordinary least squares (OLS) regression modeling ($R^2 = 0.606$). Results reveal severe rural–urban gaps in rehabilitation infrastructure: 93% of rural counties operate as inpatient rehabilitation deserts compared to 31% of urban counties ($t = 6.52$, $p < 0.001$), and rural counties average 9.75 outpatient clinics per 100,000 residents versus 15.98 in urban counties ($t = -4.14$, $p < 0.001$). Multivariate OLS regression demonstrates that while urban ZCTA share alone is not statistically significant ($\beta = -2.174$, $p > 0.10$), outpatient clinic density is strongly driven by log total population ($\beta = 2.289$, $p < 0.001$) and median household income ($\beta = 1.987$ per \$10k, $p < 0.001$).
+  Access to quality physical, occupational, and speech rehabilitation is critical for recovery following medical events, surgeries, and chronic health conditions, yet geographic disparities in healthcare infrastructure often leave rural communities underserved. This study evaluates spatial disparities in inpatient and outpatient rehabilitation supply across all 62 counties in NYS and examines the demographic and socioeconomic factors driving outpatient clinic distribution. Integrating county-level administrative and demographic data from CMS Inpatient Rehabilitation Facility and Doctors and Clinicians datasets, USDA Economic Research Service 2020 Rural-Urban Commuting Areas (RUCA) codes, and U.S. Census population and income estimates, this analysis combines spatial choropleth mapping with two independent Welch's *t*-tests and ordinary least squares (OLS) regression modeling ($R^2 = 0.606$). Results reveal severe rural-urban gaps in rehabilitation infrastructure: 93% of rural counties operate as inpatient rehabilitation deserts compared to 31% of urban counties ($t = 6.52$, $p < 0.001$), and rural counties average 9.75 outpatient clinics per 100,000 residents versus 15.98 in urban counties ($t = -4.14$, $p < 0.001$). Multivariate OLS regression demonstrates that while urban ZCTA share alone is not statistically significant ($\beta = -2.174$, $p > 0.10$), outpatient clinic density is strongly driven by log total population ($\beta = 2.289$, $p < 0.001$) and median household income ($\beta = 1.987$ per \$10k, $p < 0.001$).
 format:
   pdf:
     documentclass: article
@@ -22,9 +22,9 @@ format:
 ## Introduction
 Access to quality physical, occupational, and speech rehabilitation is critical for recovery after medical events, surgeries, and chronic healthcare conditions. However, there are geographic disparities in rehabilitative services infrastructure, often leaving rural communities at a disadvantage. Understanding the spatial distribution of inpatient and outpatient rehabilitative services can help pinpoint gaps and inform policies to ameliorate this social problem.
 
-This study evaluates geographic disparities in rehabilitation service infrastructure across all 62 counties in New York State using demographic and adminstrtaive data from the Center for Medicare and Medicaid Services (CMS), the USDA Economic Research services (2020 RUCA Codes), and U.S. Census population data. 
+This study evaluates geographic disparities in rehabilitation service infrastructure across all 62 counties in New York State using demographic and administrative data from the Center for Medicare and Medicaid Services (CMS), the USDA Economic Research services (2020 RUCA Codes), and U.S. Census population data. 
 
-Specificaly, this projecy addresses two primary research questions:
+Specifically, this project addresses two primary research questions:
 
 1. Do statistically significant rural-urban disparities exist in the availability of inpatient and outpatient rehabilitation services across New York State?
 
@@ -32,7 +32,7 @@ Specificaly, this projecy addresses two primary research questions:
 
 This study pairs spatial mapping with two Welch's t-tests and ordinary least squares (OLS) regression modeling. Across these analyses, the dependent variables are county-level inpatient rehabilitation facility availability and outpatient rehabilitation clinic availability. The primary independent variables are rural-urban classification (derived from 2020 RUCA codes), county population size, and median household income.
 
-## Hypothesis
+## Hypotheses
 My study tests three hypotheses:
 
 1.  Rural (non-metro) counties have significant lower per-capita inpatient rehabilitation facilities (IRFs) than urban (metro) counties, and have a higher likelihood of having zero Medicare certified IRFs than urban counties.
@@ -47,6 +47,7 @@ My study tests three hypotheses:
 
 ## Research Design 
 **Data Sources and Preparation**
+
 This study integrates four publicly available administrative and demographic datasets aggregated to the county level across all 
 
 1. 62 counties in New York State (NYS):
@@ -60,6 +61,7 @@ CMS Inpatient Rehabilitation Facility (IRF) Data (Inpatient.csv): Obtained from 
 
 
 **Analytical and Visualization Techniques**
+
 To evaluate geographic disparities and structural drivers of rehabilitation supply, this study employs a three-part analytical strategy:
 
 - **Spatial Choropleth Mapping**: County-level choropleth maps are generated to visualize the spatial distribution of per-capita inpatient rehabilitation facilities and outpatient therapy clinics across NYS. Why: Spatial visualization identifies regional clustering, highlights upstate-downstate contrasts, and pinpoints "rehabilitation deserts" (counties with zero facilities) that aggregate summary statistics alone can obscure.
@@ -78,34 +80,20 @@ To evaluate geographic disparities and structural drivers of rehabilitation supp
 #| tbl-pos: "H"
 
 library(knitr)
-library(modelsummary)
-
 load("Data/project_tables.RData")
 
 kable(
   summary_table,
-  col.names = c(
-    "County Type",
-    "Counties",
-    "Population",
-    "Total IRFs",
-    "Zero-IRF (%)",
-    "IRFs / 100k",
-    "Outp. Clinics",
-    "Mean Outp. / 100k",
-    "Med. Outp. / 100k"
-  ),
-  align = c("l", rep("r", 8)),
+  align = c("l", "r", "r"),
   caption = "Inpatient and Outpatient Rehabilitation Supply Across NY Counties"
 )
-
 ```
-\vspace{0.35in}
+\vspace{0.15in}
 
 **Inpatient Rehabilitation Deserts and Outpatient Clinic Density**
 
 The scarcity of rural inpatient infrastructure translates into widespread coverage gaps at the county level. As shown in Figure 2, 93% of rural counties (28 of 30) lack a single Medicare-certified inpatient rehabilitation facility, compared to 31% of urban counties (10 of 32). Outpatient rehabilitation clinics (N=3,792) are far more broadly distributed across the state, yet Figure 3 reveals persistent regional disparities: rural counties average 9.75 outpatient clinics per 100,000 residents (median 9.39), with several North Country and Southern Tier counties falling well below the urban average of 15.98 per 100,000 residents.
-\vspace{0.2in}
+\vspace{0.15in}
 
 ![](Figures/fig1.png){fig-align="center" width="85%" fig-pos="H"}
 \vspace{0.35in}
@@ -116,11 +104,13 @@ The scarcity of rural inpatient infrastructure translates into widespread covera
 ![](Figures/fig3.png){fig-align="center" width="85%" fig-pos="H"}
 
 \newpage
-**Rural–Urban Disparities: Two-Sample Welch's t-Tests**
+**Rural-Urban Disparities: Two-Sample Welch's t-Tests**
 
 To test whether these observed rural–urban gaps are statistically significant, Figure 4 compares the county-level distribution of outpatient clinic density across both groups, and Table 2 reports the corresponding two-sample Welch's t-test results. Rural counties experience a statistically significant deficit of 6.22 outpatient clinics per 100,000 residents compared to urban counties ($t$=-4.14, $p$<0.001), alongside a 62-percentage-point higher prevalence of inpatient rehabilitation deserts ($t$=6.52, $p$<0.001). These results provide strong empirical support for Hypotheses 1 and 2.
 
+\vspace{0.2in}
 ![](Figures/fig4.png){fig-align="center" width="85%" fig-pos="H"}
+\vspace{0.2in}
 
 ```{r}
 #| echo: false
@@ -141,12 +131,16 @@ kable(
 
 Because rurality often overlaps with smaller market scale and lower household purchasing power, Table 3 estimates a multivariable OLS regression predicting outpatient clinic density as a function of urban ZCTA share, median household income, and log total population ($R^2 = 0.606$). Controlling for economic and demographic scale, urban ZCTA share alone is not statistically significant ($\beta = -2.174$, $p > 0.10$). Instead, as visualized by the 95% confidence intervals in Figure 5, outpatient clinic supply is strongly driven by log total population ($\beta = 2.289$, $p < 0.001$) and median household income ($\beta = 1.987$ per \$10k, $p < 0.001$), demonstrating that structural barriers in sparsely populated, lower-income counties—rather than rural classification alone, govern outpatient access.
 
+\vspace{0.2in}
 ![](Figures/fig5.png){fig-align="center" width="85%" fig-pos="H"}
 
 ```{r}
 #| echo: false
 #| warning: false
 #| message: false
+#| tbl-pos: "H"
+
+library(modelsummary)
 
 modelsummary(
   list("Outpatient Clinics / 100k" = ols_ny),
