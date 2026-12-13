@@ -235,7 +235,7 @@ fig1 <- ggplot() +
     plot.caption = element_text(size = 7.5, color = "gray40", hjust = 0),
     plot.title.position = "plot",
     plot.caption.position = "plot",
-    plot.margin = margin(t = 8, r = 12, b = 8, l = 12),
+    plot.margin = margin(t = 8, r = 14, b = 12, l = 18),
     legend.position = "bottom"
   )
 # Render Map 1 in the output
@@ -359,7 +359,7 @@ fig3 <- ggplot() +
     plot.caption = element_text(size = 7.5, color = "gray40", hjust = 0),
     plot.title.position = "plot",
     plot.caption.position = "plot",
-    plot.margin = margin(t = 8, r = 12, b = 8, l = 12),
+    plot.margin = margin(t = 8, r = 14, b = 12, l = 18),
     legend.position = "bottom"
   )
 # Render Map 2 in the output
@@ -524,7 +524,7 @@ fig5 <- ggplot(ols_coefs, aes(x = estimate, y = reorder(term_clean, estimate))) 
     plot.caption = element_text(size = 7.5, color = "gray40", hjust = 0),
     plot.title.position = "plot",
     plot.caption.position = "plot",
-    plot.margin = margin(t = 8, r = 12, b = 8, l = 12),
+    plot.margin = margin(t = 8, r = 14, b = 12, l = 18),
     panel.grid.major.y = element_blank()
   )
 
