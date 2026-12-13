@@ -7,27 +7,30 @@
 setwd("~/Desktop/Current Classes/R/Final Project")
 
 # Import Packages
-library(tidyverse)    # Core data wrangling and plotting (ggplot2, dplyr, readr, stringr)
-library(sf)           # Spatial data handling and geom_sf() mapping
-library(tigris)       # Download U.S. Census NY state, county, and ZCTA shapefiles
-library(tidycensus)   # Fetch NY county population and median household income from ACS
+library(tidyverse)
+library(sf)
+library(tigris) # Download U.S. Census NY state, county, and ZCTA shapefiles
+library(tidycensus)# Get NY county population and median household income from ACS
 library(tidygeocoder) # Batch geocode street addresses into latitude/longitude coordinates
-library(scales)       # Format numbers with commas and percentages
-library(knitr)        # Render clean summary tables in Quarto
-library(broom)        # Tidy statistical and regression outputs
+library(scales)
+library(knitr) # Getting clean summary tables in Quarto
+library(broom) # Tidy statistical and regression outputs
 library(modelsummary)
 
 # Cache downloaded Census shapefiles locally so they don't re-download every run
 options(tigris_use_cache = TRUE)
-# Disable spherical geometry (s2) to prevent edge-case topology errors during st_intersection()
+# Disable s2 to prevent edge-case topology errors during st_intersection()
 sf_use_s2(FALSE)
 
 # Load Data sets
-# Read CMS Inpatient Rehabilitation Facility (IRF) provider dataset
+
+# CMS Inpatient Rehabilitation Facility (IRF) provider dataset
 inpatient  <- read_csv("Data/Inpatient.csv")
-# Read CMS Doctors and Clinicians (DAC) national dataset for outpatient providers
+
+# CMS Doctors and Clinicians (DAC) national dataset for outpatient providers
 outpatient <- read_csv("Data/DAC_NationalDownloadableFile.csv")
-# Read USDA 2020 RUCA ZIP code classifications and clean into Urban vs. Rural categories
+
+# USDA 2020 RUCA ZIP code classifications and clean into Urban vs. Rural categories
 ruca       <- read_csv("Data/RUCA-codes-2020-zipcode.csv") %>%
   mutate(
     # Pad ZIP codes with leading zeros to ensure 5-character strings
@@ -44,7 +47,6 @@ ruca       <- read_csv("Data/RUCA-codes-2020-zipcode.csv") %>%
   # Remove duplicate ZIP codes so joins do not multiply facility rows
   distinct(zip5, .keep_all = TRUE)
 
-# Filter & Deduplicate New York Facilities
 # Filter inpatient dataset to NY and deduplicate by unique CMS Certification Number (CCN)
 ny_inpatient <- inpatient %>%
   filter(State == "NY") %>%
@@ -66,6 +68,7 @@ ny_outpatient <- outpatient %>%
       regex("PHYSICAL THERAPIST|OCCUPATIONAL THERAPIST|SPEECH.?LANGUAGE PATHOLOGIST", ignore_case = TRUE)
     )
   ) %>%
+  
   # Deduplicate by unique clinic address ID so multi-clinician offices count once
   distinct(adrs_id, .keep_all = TRUE) %>%
   mutate(
@@ -76,9 +79,10 @@ ny_outpatient <- outpatient %>%
   left_join(ruca, by = "zip5")
 
 # Fetch NY Spatial Polygons (State, 62 Counties, and 2020 ZCTAs) & Census Data
-# Download NY state boundary polygon and reproject to WGS84 (EPSG:4326)
+# Download NY state boundary polygon and re-project to WGS84 (EPSG:4326)
 ny_state    <- states(cb = TRUE, year = 2023) %>% filter(STUSPS == "NY") %>% st_transform(4326)
-# Download all 62 NY county boundary polygons and reproject to WGS84
+
+# Download all 62 NY county boundary polygons and re-project to WGS84
 ny_counties <- counties(state = "NY", cb = TRUE, year = 2023) %>% st_transform(4326)
 
 # Download 2020 ZCTA polygons covering NY ZIP prefixes and clip strictly to NY state borders
@@ -102,7 +106,7 @@ ny_acs <- get_acs(
   # Ensure GEOID is stored as character for clean joins
   mutate(GEOID = as.character(GEOID))
 
-# Geocode Facility Locations (Exact Address Match + ZCTA Centroid Fallback)
+# Geocode Facility Locations
 # Calculate geographic center (centroid) coordinates for every NY ZCTA as a fallback
 zcta_centroids <- ny_zctas %>%
   st_centroid() %>%
@@ -175,7 +179,7 @@ county_ruca_class <- ny_zctas_ruca %>%
     .groups = "drop"
   )
 
-# Combine ACS demographics, facility counts, and county RUCA status into one analytical dataset
+# Combine ACS demographics, facility counts, and county RUCA status into one data set
 ny_county_df <- ny_acs %>%
   left_join(irf_by_county, by = "GEOID") %>%
   left_join(outp_by_county, by = "GEOID") %>%
@@ -188,7 +192,7 @@ ny_county_df <- ny_acs %>%
     has_irf       = ifelse(irf_count > 0, "Has >=1 IRF", "Zero IRFs (Inpatient Desert)")
   )
 
-# Figure 1: NY Inpatient Rehabilitation Facilities
+# Figure 1: NY IRFs
 fig1 <- ggplot() +
   # Shade ZCTA polygons by Urban vs. Rural classification
   geom_sf(
@@ -227,7 +231,7 @@ fig1 <- ggplot() +
     subtitle = paste0("Certified inpatient healthcare providers across Urban and Rural ZIP areas (N = ", nrow(ny_inpatient_sf), ")"),
     caption = "Sources: CMS Inpatient Rehabilitation Facility (IRF) Provider Data & USDA ERS 2020 RUCA Codes"
   ) +
-  # Strip gridlines/axes and style title and bottom legend per Healy guidelines
+  # Strip grid lines/axes and style title and bottom legend per Healy guidelines
   theme_void() +
   theme(
     plot.title = element_text(size = 11.5, face = "bold"),
@@ -241,10 +245,9 @@ fig1 <- ggplot() +
 # Render Map 1
 fig1
 
-
-# Figure 2: Inpatient Rehabilitation Deserts Across NY Counties
+# Figure 2: IRF Deserts Across NY Counties
 fig2 <- ny_county_df %>%
-  # Count Urban vs. Rural counties with and without at least one IRF
+  # Count Urban vs Rural counties with and without at least one IRF
   count(county_type, has_irf) %>%
   group_by(county_type) %>%
   # Calculate share (percentage) of counties in each group and set contrasting text colors
@@ -307,7 +310,6 @@ fig2 <- ny_county_df %>%
 # Render Figure 2 in the output
 fig2
 
-
 # Figure 3: NY Outpatient Clinic Density
 # Join per-capita outpatient rates to county shapes and exclude NYC boroughs to prevent label overlap
 ny_counties_labeled <- ny_counties %>%
@@ -365,7 +367,6 @@ fig3 <- ggplot() +
 # Render Map 2 in the output
 fig3
 
-
 # Figure 4: County-Level Per-Capita Comparison (62 NY Counties)
 # Set seed so jittered county points remain in fixed horizontal positions
 set.seed(42)
@@ -416,7 +417,6 @@ fig4 <- ggplot(ny_county_df, aes(x = county_type, y = outp_per_100k, fill = coun
 # Render Figure 3 in the output
 fig4
 
-
 # Table and Statistical Analysis
 # Build a clean, vertical summary table using only base tidyverse + knitr::kable()
 summary_table <- tibble(
@@ -452,7 +452,7 @@ summary_table <- tibble(
   )
 )
 
-# Format Table 1 cleanly for Quarto PDF rendering
+# Format Table 1
 kable(
   summary_table,
   align = c("l", "r", "r"),
